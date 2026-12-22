@@ -7,83 +7,125 @@
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        Width="700" Height="400"
+        Width="780" Height="440"
         WindowStartupLocation="CenterScreen">
     <Grid ClipToBounds="True">
-        <Border CornerRadius="18" Background="#060A13" BorderBrush="#1B2A48" BorderThickness="1.5">
+        <Border x:Name="RootBorder" CornerRadius="20" BorderBrush="#223A66" BorderThickness="1.5">
+            <Border.Background>
+                <RadialGradientBrush Center="0.5,0.45" GradientOrigin="0.5,0.45" RadiusX="0.75" RadiusY="0.75">
+                    <GradientStop Color="#12254A" Offset="0"/>
+                    <GradientStop Color="#0A1224" Offset="0.55"/>
+                    <GradientStop Color="#050811" Offset="1"/>
+                </RadialGradientBrush>
+            </Border.Background>
             <Border.Effect>
-                <DropShadowEffect BlurRadius="50" ShadowDepth="0" Opacity="0.65" Color="#000000"/>
+                <DropShadowEffect BlurRadius="60" ShadowDepth="0" Opacity="0.75" Color="#000000"/>
             </Border.Effect>
 
             <Grid ClipToBounds="True">
-                <!-- Подсветка -->
-                <Ellipse x:Name="Glow" Width="620" Height="220"
+                <!-- Фоновая сетка / блик -->
+                <Canvas x:Name="ParticleCanvas" IsHitTestVisible="False" Width="780" Height="440"/>
+
+                <!-- Свечение позади -->
+                <Ellipse x:Name="GlowMain" Width="640" Height="240"
                          HorizontalAlignment="Center" VerticalAlignment="Center"
                          IsHitTestVisible="False" Opacity="0">
                     <Ellipse.Fill>
                         <RadialGradientBrush>
-                            <GradientStop Color="#FF2F80ED" Offset="0"/>
+                            <GradientStop Color="#CC2F80ED" Offset="0"/>
+                            <GradientStop Color="#552F80ED" Offset="0.5"/>
                             <GradientStop Color="#002F80ED" Offset="1"/>
                         </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
 
-                <!-- Молнии/волны -->
+                <!-- Диагональный луч -->
+                <Border x:Name="LightBeam" Width="180" Height="700"
+                        Background="#223B82F6"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform>
+                        <RotateTransform Angle="28"/>
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- Волны / молнии -->
                 <Canvas HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Width="700" Height="400" IsHitTestVisible="False">
-                    <Path x:Name="Wave1" Stroke="#3B82F6" StrokeThickness="2.4"
-                          Opacity="0"
-                          Data="M 0,210 C 130,120 220,270 340,200 C 430,148 520,240 700,160">
+                        Width="780" Height="440" IsHitTestVisible="False">
+                    <Path x:Name="Wave1" Stroke="#1E5BC6" StrokeThickness="3.2" Opacity="0"
+                          Data="M -20,240 C 110,140 220,310 370,225 C 490,160 590,285 800,175">
                         <Path.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Color="#2F80ED" Opacity="1"/>
+                            <DropShadowEffect BlurRadius="24" ShadowDepth="0" Color="#1E5BC6" Opacity="1"/>
                         </Path.Effect>
                     </Path>
-                    <Path x:Name="Wave2" Stroke="#8ED0FF" StrokeThickness="1.5"
-                          Opacity="0"
-                          Data="M 20,235 C 160,160 250,260 370,215 C 460,182 550,230 680,195">
+                    <Path x:Name="Wave2" Stroke="#3B82F6" StrokeThickness="2.4" Opacity="0"
+                          Data="M 0,220 C 140,120 240,295 390,210 C 510,150 620,260 780,165">
                         <Path.Effect>
-                            <DropShadowEffect BlurRadius="14" ShadowDepth="0" Color="#8ED0FF" Opacity="1"/>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Color="#3B82F6" Opacity="1"/>
                         </Path.Effect>
                     </Path>
-                    <Path x:Name="Wave3" Stroke="#1E5BC6" StrokeThickness="3.0"
-                          Opacity="0"
-                          Data="M 10,185 C 150,120 260,230 390,185 C 500,150 590,200 690,170">
+                    <Path x:Name="Wave3" Stroke="#8ED0FF" StrokeThickness="1.6" Opacity="0"
+                          Data="M 30,250 C 170,170 270,285 420,225 C 540,180 640,250 770,200">
                         <Path.Effect>
-                            <DropShadowEffect BlurRadius="22" ShadowDepth="0" Color="#1E5BC6" Opacity="1"/>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="#8ED0FF" Opacity="1"/>
                         </Path.Effect>
                     </Path>
                 </Canvas>
 
-                <!-- Текст -->
+                <!-- Основной контент -->
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <!-- Корона -->
+                    <Grid x:Name="CrownHost" HorizontalAlignment="Center" Margin="0,0,0,14"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="CrownScale" ScaleX="0.2" ScaleY="0.2"/>
+                        </Grid.RenderTransform>
+                        <Path Data="M2,20 L5,6 L12,13 L17,2 L22,13 L29,6 L32,20 Z"
+                              Fill="#F5B93B" Width="46" Height="30" Stretch="Uniform">
+                            <Path.Effect>
+                                <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="#F5B93B" Opacity="0.95"/>
+                            </Path.Effect>
+                        </Path>
+                    </Grid>
+
+                    <!-- Заголовок -->
                     <TextBlock x:Name="TitleBlock"
-                               Text="Cosmo Redux"
-                               Foreground="#F4F7FC"
-                               FontSize="50"
-                               FontWeight="Bold"
                                HorizontalAlignment="Center"
-                               Opacity="0">
+                               FontSize="54" FontWeight="Black" Opacity="0">
                         <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="22" ShadowDepth="0" Color="#2F80ED" Opacity="0.95"/>
+                            <DropShadowEffect BlurRadius="26" ShadowDepth="0" Color="#2F80ED" Opacity="0.95"/>
                         </TextBlock.Effect>
+                        <Run Text="Cosmo " Foreground="#FFFFFF"/>
+                        <Run Text="Redux" Foreground="#4DA3FF"/>
                     </TextBlock>
 
-                    <TextBlock x:Name="SubtitleBlock"
-                               Text="BETA 0.1 · Cosmetic Overlay for ROB RUN"
-                               Foreground="#8EA0BF"
-                               FontSize="15"
-                               Margin="0,12,0,0"
-                               HorizontalAlignment="Center"
-                               Opacity="0"/>
+                    <!-- Плашка BETA -->
+                    <Border x:Name="BetaBadge" HorizontalAlignment="Center" Margin="0,14,0,0"
+                            Background="#162847" BorderBrush="#2F80ED" BorderThickness="1"
+                            CornerRadius="10" Padding="12,4" Opacity="0">
+                        <TextBlock Text="BETA 0.1" Foreground="#8ED0FF" FontSize="12" FontWeight="Bold"/>
+                    </Border>
 
-                    <TextBlock x:Name="LineBlock"
-                               Text="────────  LEGAL 2D VISUAL OVERLAY  ────────"
-                               Foreground="#3B82F6"
-                               FontSize="11"
-                               Margin="0,18,0,0"
-                               HorizontalAlignment="Center"
-                               Opacity="0"/>
+                    <!-- Подзаголовок -->
+                    <TextBlock x:Name="SubtitleBlock"
+                               Text="COSMETIC VISUAL OVERLAY FOR ROB RUN"
+                               Foreground="#8EA0BF" FontSize="13" FontWeight="SemiBold"
+                               Margin="0,14,0,0" HorizontalAlignment="Center" Opacity="0"/>
+
+                    <!-- Прогресс-бар -->
+                    <Border x:Name="ProgressTrack" Width="280" Height="4" CornerRadius="2"
+                            Background="#1A2944" Margin="0,34,0,0" HorizontalAlignment="Center" Opacity="0">
+                        <Border x:Name="ProgressFill" Width="0" HorizontalAlignment="Left"
+                                CornerRadius="2" Background="#3B82F6"/>
+                    </Border>
                 </StackPanel>
+
+                <!-- Нижняя подпись -->
+                <TextBlock x:Name="FooterBlock"
+                           Text="LEGAL 2D OVERLAY · NO MEMORY READ · NO DLL INJECTION"
+                           Foreground="#4B5D7A" FontSize="10" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                           Margin="0,0,0,16" Opacity="0"/>
             </Grid>
         </Border>
     </Grid>
