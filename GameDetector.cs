@@ -17,13 +17,15 @@ namespace ROBRUNRedux
             "ROBRUN", "RobRun", "ROBRUN-Win64-Shipping", "ROBRUNClient"
         };
 
-        public bool IsGameForeground()
+        public bool IsGameForeground() => GetGameWindowHandle() != IntPtr.Zero;
+
+        public IntPtr GetGameWindowHandle()
         {
             IntPtr hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return false;
+            if (hwnd == IntPtr.Zero) return IntPtr.Zero;
 
             GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == 0) return false;
+            if (pid == 0) return IntPtr.Zero;
 
             try
             {
@@ -31,13 +33,12 @@ namespace ROBRUNRedux
                 foreach (var name in ProcessNames)
                 {
                     if (proc.ProcessName.Equals(name, StringComparison.OrdinalIgnoreCase))
-                        return true;
+                        return hwnd;
                 }
             }
-            catch
-            {
-            }
-            return false;
+            catch { }
+
+            return IntPtr.Zero;
         }
     }
 }
