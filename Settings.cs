@@ -19,8 +19,8 @@ namespace ROBRUNRedux
         public double BlueShift { get; set; } = 10.0;
         public double NightMaskStrength { get; set; } = 22.0;
 
-        public int OverlayFps { get; set; } = 30;
-        public int RenderScaleDiv { get; set; } = 2;
+        public int OverlayFps { get; set; } = 60;
+        public int RenderScaleDiv { get; set; } = 1;
         public bool ForceBorderless { get; set; } = true;
 
         public bool DuckExternalAudio { get; set; } = false;
@@ -35,11 +35,13 @@ namespace ROBRUNRedux
 
         public bool EnableWardrobe { get; set; } = true;
         public string EquippedItemId { get; set; } = "";
-        public double AnchorX { get; set; } = 0.42;
-        public double AnchorY { get; set; } = 0.58;
+        public double AnchorX { get; set; } = 0.50;
+        public double AnchorY { get; set; } = 0.62;
         public double WardrobeOffsetX { get; set; } = 0.0;
         public double WardrobeOffsetY { get; set; } = 0.0;
         public double WardrobeScale { get; set; } = 1.0;
-        public double MouseParallaxFactor { get; set; } = 0.45;
+        public double MouseParallaxFactor { get; set; } = 0.35;
+
+        public string RobRunExePath { get; set; } = "";
     }
 }
