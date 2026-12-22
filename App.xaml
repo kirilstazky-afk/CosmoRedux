@@ -18,8 +18,8 @@
             <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="18,16"/>
-            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
         </Style>
 
         <Style x:Key="NavButtonStyle" TargetType="RadioButton">
@@ -27,10 +27,10 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Margin" Value="12,4"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="10,3"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -38,7 +38,7 @@
                         <Border x:Name="bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8" Padding="14,0">
+                                CornerRadius="8" Padding="12,0">
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -57,15 +57,15 @@
         </Style>
 
         <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
-            <Setter Property="Width" Value="46"/>
-            <Setter Property="Height" Value="24"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="22"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <Grid>
-                            <Border x:Name="track" CornerRadius="12" Background="#263550"/>
-                            <Ellipse x:Name="thumb" Width="18" Height="18" Fill="White"
+                            <Border x:Name="track" CornerRadius="11" Background="#263550"/>
+                            <Ellipse x:Name="thumb" Width="16" Height="16" Fill="White"
                                      HorizontalAlignment="Left" Margin="3,0,0,0"/>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -82,20 +82,20 @@
 
         <Style x:Key="SquareCheckBoxStyle" TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextWhite}"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border x:Name="box" Width="18" Height="18" CornerRadius="4"
+                            <Border x:Name="box" Width="16" Height="16" CornerRadius="4"
                                     Background="#22314C" BorderBrush="#34486E" BorderThickness="1">
-                                <Path x:Name="check" Data="M3,9 L7,13 L15,5"
+                                <Path x:Name="check" Data="M3,8 L6,11 L13,4"
                                       Stroke="White" StrokeThickness="2"
                                       Visibility="Collapsed"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
@@ -110,19 +110,19 @@
         </Style>
 
         <Style x:Key="ModernSliderStyle" TargetType="Slider">
-            <Setter Property="Height" Value="24"/>
+            <Setter Property="Height" Value="22"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
                         <Grid VerticalAlignment="Center">
-                            <Border Height="5" CornerRadius="2.5" Background="#24324F"/>
+                            <Border Height="4" CornerRadius="2" Background="#24324F"/>
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="5" CornerRadius="2.5" Background="#2F80ED"/>
+                                                <Border Height="4" CornerRadius="2" Background="#2F80ED"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
@@ -131,16 +131,16 @@
                                     <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="5" Background="Transparent"/>
+                                                <Border Height="4" Background="Transparent"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
                                 </Track.IncreaseRepeatButton>
                                 <Track.Thumb>
-                                    <Thumb Width="16" Height="16" Cursor="Hand">
+                                    <Thumb Width="14" Height="14" Cursor="Hand">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Ellipse Fill="White" Width="16" Height="16"/>
+                                                <Ellipse Fill="White" Width="14" Height="14"/>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -153,8 +153,8 @@
         </Style>
 
         <Style x:Key="PercentBoxStyle" TargetType="Border">
-            <Setter Property="Width" Value="58"/>
-            <Setter Property="Height" Value="28"/>
+            <Setter Property="Width" Value="54"/>
+            <Setter Property="Height" Value="26"/>
             <Setter Property="Background" Value="#172238"/>
             <Setter Property="BorderBrush" Value="#263654"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -166,8 +166,8 @@
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="20,0"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="18,0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -190,9 +190,9 @@
             <Setter Property="Background" Value="#161F33"/>
             <Setter Property="Foreground" Value="{StaticResource TextWhite}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
             <Setter Property="BorderBrush" Value="#263552"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -244,8 +244,8 @@
             <Setter Property="Background" Value="#162136"/>
             <Setter Property="BorderBrush" Value="#223252"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
