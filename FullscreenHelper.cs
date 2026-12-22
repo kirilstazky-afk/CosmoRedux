@@ -30,27 +30,13 @@ namespace ROBRUNRedux
             public uint dwFlags;
         }
 
-        [DllImport("user32.dll")]
-        private static extern IntPtr GetForegroundWindow();
-
-        [DllImport("user32.dll")]
-        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-
-        [DllImport("user32.dll")]
-        private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
-
-        [DllImport("user32.dll")]
-        private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
-
-        [DllImport("user32.dll")]
-        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+        [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+        [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
             int X, int Y, int cx, int cy, uint uFlags);
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
-
-        [DllImport("user32.dll")]
-        private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+        [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+        [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
         private static readonly string[] ProcessNames =
         {
@@ -69,7 +55,7 @@ namespace ROBRUNRedux
                     {
                         try
                         {
-                            string? path = p.MainModule?.FileName;
+                            string path = p.MainModule?.FileName;
                             if (!string.IsNullOrEmpty(path))
                                 CleanFsoRegistry(path);
                         }
@@ -88,8 +74,7 @@ namespace ROBRUNRedux
                     @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers", true);
                 if (key == null) return;
 
-                string? val = key.GetValue(exePath) as string;
-                if (string.IsNullOrEmpty(val)) return;
+                if (key.GetValue(exePath) is not string val || string.IsNullOrEmpty(val)) return;
 
                 var parts = val.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 var filtered = parts
@@ -104,15 +89,13 @@ namespace ROBRUNRedux
             catch { }
         }
 
-        public void EnsureBorderlessFullscreen()
+        public void EnsureBorderlessFullscreen(IntPtr gameHwnd)
         {
+            if (gameHwnd == IntPtr.Zero) return;
             if ((DateTime.UtcNow - _lastCheck).TotalMilliseconds < 500) return;
             _lastCheck = DateTime.UtcNow;
 
-            IntPtr hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return;
-
-            GetWindowThreadProcessId(hwnd, out uint pid);
+            GetWindowThreadProcessId(gameHwnd, out uint pid);
             if (pid == 0) return;
 
             bool isGame = false;
@@ -132,19 +115,19 @@ namespace ROBRUNRedux
 
             if (!isGame) return;
 
-            IntPtr monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+            IntPtr monitor = MonitorFromWindow(gameHwnd, MONITOR_DEFAULTTONEAREST);
             if (monitor == IntPtr.Zero) return;
 
             var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
             if (!GetMonitorInfo(monitor, ref mi)) return;
 
-            int style = GetWindowLong(hwnd, GWL_STYLE);
+            int style = GetWindowLong(gameHwnd, GWL_STYLE);
             int newStyle = (style & ~(WS_CAPTION | WS_THICKFRAME)) | WS_POPUP | WS_VISIBLE;
 
             if (newStyle != style)
-                SetWindowLong(hwnd, GWL_STYLE, newStyle);
+                SetWindowLong(gameHwnd, GWL_STYLE, newStyle);
 
-            SetWindowPos(hwnd, IntPtr.Zero,
+            SetWindowPos(gameHwnd, IntPtr.Zero,
                 mi.rcMonitor.Left, mi.rcMonitor.Top,
                 mi.rcMonitor.Right - mi.rcMonitor.Left,
                 mi.rcMonitor.Bottom - mi.rcMonitor.Top,
