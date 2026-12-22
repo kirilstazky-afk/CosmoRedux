@@ -222,6 +222,7 @@ namespace ROBRUNRedux
         private readonly WardrobeCatalog _catalog;
 
         private readonly ScaleTransform _scale = new ScaleTransform(1, 1);
+        private readonly SkewTransform _skew = new SkewTransform(0, 0);
         private readonly TranslateTransform _translate = new TranslateTransform(0, 0);
         private readonly TransformGroup _group;
 
@@ -238,12 +239,20 @@ namespace ROBRUNRedux
 
             _group = new TransformGroup();
             _group.Children.Add(_scale);
+            _group.Children.Add(_skew);
             _group.Children.Add(_translate);
 
-            _image.RenderTransformOrigin = new Point(0, 0);
+            _image.RenderTransformOrigin = new Point(0.5, 0.5);
             _image.RenderTransform = _group;
             _image.Visibility = Visibility.Collapsed;
             _image.Opacity = 0;
+            _image.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                BlurRadius = 10,
+                ShadowDepth = 0,
+                Opacity = 0.35,
+                Color = Colors.Black
+            };
             Canvas.SetLeft(_image, 0);
             Canvas.SetTop(_image, 0);
         }
@@ -272,21 +281,21 @@ namespace ROBRUNRedux
 
             var s = AppSettings.Current;
 
-            int mdx = 0;
-            int mdy = 0;
+            int mdx = 0, mdy = 0;
             if (_mouse != null)
                 _mouse.ConsumeDelta(out mdx, out mdy);
 
             double targetX = Math.Clamp(-mdx * s.MouseParallaxFactor * 1.5, -45, 45);
             double targetY = Math.Clamp(-mdy * s.MouseParallaxFactor * 1.0, -25, 25);
 
-            _velX += (targetX - _swayX) * 170.0 * dt - _velX * 24.0 * dt;
-            _velY += (targetY - _swayY) * 170.0 * dt - _velY * 24.0 * dt;
-            _swayX = Math.Clamp(_swayX + _velX * dt, -55, 55);
-            _swayY = Math.Clamp(_swayY + _velY * dt, -35, 35);
+            _velX += (targetX - _swayX) * 240.0 * dt - _velX * 32.0 * dt;
+            _velY += (targetY - _swayY) * 240.0 * dt - _velY * 32.0 * dt;
+            _swayX = Math.Clamp(_swayX + _velX * dt, -28, 28);
+            _swayY = Math.Clamp(_swayY + _velY * dt, -18, 18);
 
             bool running = IsDown(VK_W) && IsDown(VK_SHIFT);
             double bob = running ? Math.Sin(_time * 12.0) * 3.0 : 0.0;
+            double breathe = running ? 0.0 : Math.Sin(_time * 1.8) * 1.2;
 
             bool hide = !s.EnableWardrobe || string.IsNullOrEmpty(_currentId)
                         || IsDown(VK_RBUTTON) || IsDown(VK_CONTROL) || IsDown(VK_C) || IsDown(VK_Z)
@@ -296,7 +305,6 @@ namespace ROBRUNRedux
             double fadeK = 1.0 - Math.Exp(-dt / 0.08);
             _opacity += (targetOpacity - _opacity) * fadeK;
             if (_opacity < 0.002) _opacity = 0;
-            _image.Opacity = _opacity;
 
             if (_opacity <= 0 || _currentSprite == null)
             {
@@ -305,21 +313,23 @@ namespace ROBRUNRedux
             }
 
             _image.Visibility = Visibility.Visible;
+            _image.Opacity = _opacity * 0.96;
 
             double sw = SystemParameters.PrimaryScreenWidth;
             double sh = SystemParameters.PrimaryScreenHeight;
-            double scale = Math.Clamp(s.WardrobeScale, 0.1, 4.0);
+
+            double scale = Math.Clamp(s.WardrobeScale, 0.1, 4.0) * (sh / 1080.0);
+            _scale.ScaleX = scale;
+            _scale.ScaleY = scale;
+
+            _skew.AngleY = Math.Clamp(_velX * 0.15, -8, 8);
+            _skew.AngleX = Math.Clamp(_velY * 0.10, -5, 5);
 
             double ax = s.AnchorX * sw;
             double ay = s.AnchorY * sh;
 
-            double x = ax - (_currentSprite.PixelWidth * scale) / 2.0 + s.WardrobeOffsetX + _swayX;
-            double y = ay - (_currentSprite.PixelHeight * scale) / 2.0 + s.WardrobeOffsetY + _swayY + bob;
-
-            _scale.ScaleX = scale;
-            _scale.ScaleY = scale;
-            _translate.X = x;
-            _translate.Y = y;
+            _translate.X = ax + s.WardrobeOffsetX + _swayX;
+            _translate.Y = ay + s.WardrobeOffsetY + _swayY + bob + breathe;
         }
 
         private static bool IsDown(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
