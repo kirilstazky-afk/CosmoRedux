@@ -7,8 +7,11 @@ namespace ROBRUNRedux
     {
         private readonly Stopwatch _sw = Stopwatch.StartNew();
         private double _lastRenderMs = -1000;
+        private int _frames;
+        private double _fpsWindowStartMs;
 
         public float ElapsedSeconds => (float)_sw.Elapsed.TotalSeconds;
+        public int CurrentOverlayFps { get; private set; } = 60;
 
         public bool CanRender(int targetFps)
         {
@@ -20,6 +23,19 @@ namespace ROBRUNRedux
                 return false;
 
             _lastRenderMs = now;
+            _frames++;
+
+            if (_fpsWindowStartMs == 0)
+                _fpsWindowStartMs = now;
+
+            double elapsed = now - _fpsWindowStartMs;
+            if (elapsed >= 1000.0)
+            {
+                CurrentOverlayFps = (int)Math.Round(_frames * 1000.0 / elapsed);
+                _frames = 0;
+                _fpsWindowStartMs = now;
+            }
+
             return true;
         }
     }
