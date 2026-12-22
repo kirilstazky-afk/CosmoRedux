@@ -168,9 +168,18 @@ namespace ROBRUNRedux
                 {
                     _sampler.Capture(_bufW, _bufH);
                     _sampler.BuildSkyMask(_maskBuffer);
-                    _sky.Render(_frameBuffer, _maskBuffer, _bufW, _bufH,
-                        _booster.ElapsedSeconds, Settings, _sampler.AverageSkyColor);
-                    _bitmap.WritePixels(new Int32Rect(0, 0, _bufW, _bufH), _frameBuffer, _bufW * 4, 0);
+
+                    if (_sampler.SkyCoverage > 0.005)
+                    {
+                        _sky.Render(_frameBuffer, _maskBuffer, _bufW, _bufH,
+                            _booster.ElapsedSeconds, Settings, _sampler.AverageSkyColor);
+                        _bitmap.WritePixels(new Int32Rect(0, 0, _bufW, _bufH), _frameBuffer, _bufW * 4, 0);
+                    }
+                    else
+                    {
+                        Array.Clear(_frameBuffer, 0, _frameBuffer.Length);
+                        _bitmap.WritePixels(new Int32Rect(0, 0, _bufW, _bufH), _frameBuffer, _bufW * 4, 0);
+                    }
                 }
                 else
                 {
