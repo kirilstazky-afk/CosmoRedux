@@ -27,13 +27,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Python dependencies
+      - name: Install Pillow
         run: |
           python -m pip install --upgrade pip
-          pip install pillow numpy scipy
+          pip install pillow
 
-      - name: Cut atlas into Skins
-        run: python tools/cut_atlas.py
+      - name: Generate app.ico and logo.png
+        run: python tools/make_icon.py
 
       - name: Publish single-file exe
         run: >
@@ -47,15 +47,6 @@ jobs:
           -p:DebugType=None
           -p:DebugSymbols=false
           -o publish
-
-      - name: Copy Skins to publish folder
-        shell: pwsh
-        run: |
-          if (Test-Path "Skins") {
-            Copy-Item -Path "Skins" -Destination "publish\Skins" -Recurse -Force
-          } else {
-            New-Item -ItemType Directory -Path "publish\Skins" -Force | Out-Null
-          }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
