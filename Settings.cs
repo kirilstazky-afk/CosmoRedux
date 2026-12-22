@@ -36,15 +36,6 @@ namespace ROBRUNRedux
         public bool TracerRequireAudio { get; set; } = true;
         public double TracerAudioThreshold { get; set; } = 0.10;
 
-        public bool EnableWardrobe { get; set; } = true;
-        public string EquippedItemId { get; set; } = "";
-        public double AnchorX { get; set; } = 0.30;
-        public double AnchorY { get; set; } = 0.62;
-        public double WardrobeOffsetX { get; set; } = 0.0;
-        public double WardrobeOffsetY { get; set; } = 0.0;
-        public double WardrobeScale { get; set; } = 1.0;
-        public double MouseParallaxFactor { get; set; } = 0.35;
-
         public bool EnableCrosshair { get; set; } = true;
         public int CrosshairStyle { get; set; } = 0;
         public string CrosshairColorHex { get; set; } = "#00FF66";
