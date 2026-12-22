@@ -38,6 +38,7 @@ namespace ROBRUNRedux
         private RawMouseInput _rawMouse;
         private DripWardrobeRenderer _wardrobe;
         private CustomBulletTracers _tracers;
+        private CrosshairRenderer _crosshair;
 
         private WriteableBitmap _bitmap;
         private byte[] _frameBuffer;
@@ -90,6 +91,8 @@ namespace ROBRUNRedux
             _shotDetector = new AudioShotDetector();
             _shotDetector.Start();
             _tracers = new CustomBulletTracers(TracerCanvas, _detector, _shotDetector);
+
+            _crosshair = new CrosshairRenderer(CrosshairCanvas, _detector);
 
             if (!string.IsNullOrEmpty(Settings.EquippedItemId))
             {
@@ -159,6 +162,7 @@ namespace ROBRUNRedux
             if (!_detector.IsGameForeground())
             {
                 RestoreVisuals();
+                _crosshair?.Update(dt);
                 return;
             }
 
@@ -184,6 +188,7 @@ namespace ROBRUNRedux
 
             _wardrobe?.Update(dt);
             _tracers?.Update(nowMs);
+            _crosshair?.Update(dt);
 
             if (_booster.CanRender(Settings.OverlayFps))
             {
@@ -281,6 +286,7 @@ namespace ROBRUNRedux
             _rawMouse?.Dispose();
             _wardrobe?.Dispose();
             _tracers?.Dispose();
+            _crosshair?.Dispose();
             _shotDetector?.Dispose();
             _audioDucker?.Dispose();
             _sampler.Dispose();
