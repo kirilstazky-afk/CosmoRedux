@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,8 +14,6 @@ namespace ROBRUNRedux
     {
         private AppSettings Settings { get; set; } = new AppSettings();
         private OverlayWindow _overlay;
-        private WardrobeCatalog _catalog;
-        private List<WardrobeItem> _allItems = new List<WardrobeItem>();
         private readonly string _settingsPath;
         private readonly DispatcherTimer _fpsTimer;
         private bool _loaded;
@@ -34,7 +30,6 @@ namespace ROBRUNRedux
 
             LoadSettings();
             AppSettings.Current = Settings;
-            InitCatalog();
             ApplyToUi();
             _loaded = true;
 
@@ -86,21 +81,6 @@ namespace ROBRUNRedux
             }
         }
 
-        private void InitCatalog()
-        {
-            _catalog = new WardrobeCatalog();
-            _catalog.Load();
-            _allItems = _catalog.Items;
-
-            if (CmbCategory != null)
-            {
-                CmbCategory.Items.Clear();
-                foreach (var cat in _catalog.Categories) CmbCategory.Items.Add(cat);
-                CmbCategory.SelectedIndex = 0;
-            }
-            ApplyWardrobeFilter();
-        }
-
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
@@ -115,7 +95,6 @@ namespace ROBRUNRedux
             StackPanel target = tag switch
             {
                 "Sky" => PageSky,
-                "Wardrobe" => PageWardrobe,
                 "Crosshair" => PageCrosshair,
                 "Tracers" => PageTracers,
                 "Color" => PageColor,
@@ -126,7 +105,6 @@ namespace ROBRUNRedux
             };
 
             PageSky.Visibility = Visibility.Collapsed;
-            PageWardrobe.Visibility = Visibility.Collapsed;
             PageCrosshair.Visibility = Visibility.Collapsed;
             PageTracers.Visibility = Visibility.Collapsed;
             PageColor.Visibility = Visibility.Collapsed;
@@ -219,70 +197,6 @@ namespace ROBRUNRedux
             PushToOverlay();
         }
 
-        private void OnFilterChanged(object sender, EventArgs e)
-        {
-            if (!_loaded) return;
-            ApplyWardrobeFilter();
-        }
-
-        private void BtnRefreshWardrobe_Click(object sender, RoutedEventArgs e)
-        {
-            _catalog?.Load();
-            _allItems = _catalog?.Items ?? new List<WardrobeItem>();
-            if (CmbCategory != null)
-            {
-                CmbCategory.Items.Clear();
-                foreach (var cat in _catalog.Categories) CmbCategory.Items.Add(cat);
-                CmbCategory.SelectedIndex = 0;
-            }
-            ApplyWardrobeFilter();
-        }
-
-        private void ApplyWardrobeFilter()
-        {
-            if (LstWardrobe == null) return;
-            string search = (TxtSearch?.Text ?? "").Trim().ToLowerInvariant();
-            string cat = CmbCategory?.SelectedItem as string ?? "All";
-
-            var filtered = _allItems.Where(it =>
-                (cat == "All" || string.Equals(it.Category, cat, StringComparison.OrdinalIgnoreCase)) &&
-                (search.Length == 0 || (it.Name ?? "").ToLowerInvariant().Contains(search))
-            ).ToList();
-
-            LstWardrobe.ItemsSource = filtered;
-        }
-
-        private void OnWardrobeSelected(object sender, SelectionChangedEventArgs e)
-        {
-            if (!_loaded) return;
-            if (LstWardrobe.SelectedItem is WardrobeItem item)
-            {
-                Settings.EquippedItemId = item.Id;
-                LblEquipped.Text = $"Equipped: {item.Name}";
-                _overlay?.ApplyOutfit(item.Id);
-                PushToOverlay();
-            }
-        }
-
-        private void BtnUnequip_Click(object sender, RoutedEventArgs e)
-        {
-            Settings.EquippedItemId = "";
-            LblEquipped.Text = "Equipped: none";
-            LstWardrobe.SelectedItem = null;
-            _overlay?.ApplyOutfit("");
-            PushToOverlay();
-        }
-
-        private void BtnResetAnchor_Click(object sender, RoutedEventArgs e)
-        {
-            SldAnchorX.Value = 0.30;
-            SldAnchorY.Value = 0.62;
-            SldOffX.Value = 0;
-            SldOffY.Value = 0;
-            SldScale.Value = 1.0;
-            SldMouseParallax.Value = 0.35;
-        }
-
         private void PushToOverlay()
         {
             AppSettings.Current = Settings;
@@ -307,12 +221,6 @@ namespace ROBRUNRedux
             if (LblTracerThick != null) LblTracerThick.Text = $"{SldTracerThick.Value:F1}";
             if (LblTracerTrail != null) LblTracerTrail.Text = $"{(int)SldTracerTrail.Value}";
             if (LblTracerInterval != null) LblTracerInterval.Text = $"{(int)SldTracerInterval.Value}";
-            if (LblAnchorX != null) LblAnchorX.Text = $"{SldAnchorX.Value:F2}";
-            if (LblAnchorY != null) LblAnchorY.Text = $"{SldAnchorY.Value:F2}";
-            if (LblOffX != null) LblOffX.Text = $"{(int)SldOffX.Value}";
-            if (LblOffY != null) LblOffY.Text = $"{(int)SldOffY.Value}";
-            if (LblScale != null) LblScale.Text = $"{SldScale.Value:F2}";
-            if (LblMouseParallax != null) LblMouseParallax.Text = $"{SldMouseParallax.Value:F2}";
             if (LblCHSize != null) LblCHSize.Text = $"{SldCHSize.Value:F1}";
             if (LblCHThickness != null) LblCHThickness.Text = $"{SldCHThickness.Value:F1}";
             if (LblCHGap != null) LblCHGap.Text = $"{SldCHGap.Value:F1}";
@@ -348,14 +256,6 @@ namespace ROBRUNRedux
             RbPresetNight.IsChecked = Settings.SkyPreset == 0;
             RbPresetLava.IsChecked = Settings.SkyPreset == 1;
             RbPresetPurple.IsChecked = Settings.SkyPreset == 2;
-
-            ChkWardrobe.IsChecked = Settings.EnableWardrobe;
-            SldAnchorX.Value = Settings.AnchorX;
-            SldAnchorY.Value = Settings.AnchorY;
-            SldOffX.Value = Math.Clamp(Settings.WardrobeOffsetX, -300, 300);
-            SldOffY.Value = Math.Clamp(Settings.WardrobeOffsetY, -300, 300);
-            SldScale.Value = Math.Clamp(Settings.WardrobeScale, 0.2, 3.0);
-            SldMouseParallax.Value = Math.Clamp(Settings.MouseParallaxFactor, 0, 1);
 
             ChkCrosshair.IsChecked = Settings.EnableCrosshair;
             RbCHStyle0.IsChecked = Settings.CrosshairStyle == 0;
@@ -393,9 +293,6 @@ namespace ROBRUNRedux
             ChkDuck.IsChecked = Settings.DuckExternalAudio;
             SldExternalVol.Value = Settings.ExternalVolume;
 
-            if (!string.IsNullOrEmpty(Settings.EquippedItemId))
-                LblEquipped.Text = $"Equipped: {Settings.EquippedItemId}";
-
             UpdateLabels();
         }
 
@@ -412,14 +309,6 @@ namespace ROBRUNRedux
             if (RbPresetLava.IsChecked == true) Settings.SkyPreset = 1;
             else if (RbPresetPurple.IsChecked == true) Settings.SkyPreset = 2;
             else Settings.SkyPreset = 0;
-
-            Settings.EnableWardrobe = ChkWardrobe.IsChecked == true;
-            Settings.AnchorX = SldAnchorX.Value;
-            Settings.AnchorY = SldAnchorY.Value;
-            Settings.WardrobeOffsetX = SldOffX.Value;
-            Settings.WardrobeOffsetY = SldOffY.Value;
-            Settings.WardrobeScale = SldScale.Value;
-            Settings.MouseParallaxFactor = SldMouseParallax.Value;
 
             Settings.EnableCrosshair = ChkCrosshair.IsChecked == true;
             if (RbCHStyle1.IsChecked == true) Settings.CrosshairStyle = 1;
@@ -485,7 +374,7 @@ namespace ROBRUNRedux
 
             if (_overlay == null)
             {
-                _overlay = new OverlayWindow(_catalog) { Settings = Settings };
+                _overlay = new OverlayWindow { Settings = Settings };
                 _overlay.OnRequestMenu = () =>
                 {
                     Dispatcher.Invoke(() =>
@@ -533,19 +422,19 @@ namespace ROBRUNRedux
             }
         }
 
-        private void BtnOpenSkins_Click(object sender, RoutedEventArgs e)
+        private void BtnOpenSettingsFolder_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Skins");
-                if (Directory.Exists(path))
+                string dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "ROBRUNRedux");
+                Directory.CreateDirectory(dir);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                 {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = path,
-                        UseShellExecute = true
-                    });
-                }
+                    FileName = dir,
+                    UseShellExecute = true
+                });
             }
             catch { }
         }
@@ -559,7 +448,6 @@ namespace ROBRUNRedux
         {
             _fpsTimer.Stop();
             _overlay?.Close();
-            _catalog?.Dispose();
             GammaRamp.Restore();
             Close();
         }
