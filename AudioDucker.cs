@@ -35,21 +35,7 @@ namespace ROBRUNRedux
         private interface IAudioSessionEnumerator
         {
             [PreserveSig] int GetCount(out int sessionCount);
-            [PreserveSig] int GetSession(int index, [MarshalAs(UnmanagedType.Interface)] out IAudioSessionControl session);
-        }
-
-        [ComImport, Guid("F4B1A599-7266-4319-A8CA-E70ACB11E8CD"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IAudioSessionControl
-        {
-            [PreserveSig] int GetState(out int state);
-            [PreserveSig] int GetDisplayName(out IntPtr name);
-            [PreserveSig] int SetDisplayName(string value, ref Guid eventContext);
-            [PreserveSig] int GetIconPath(out IntPtr path);
-            [PreserveSig] int SetIconPath(string value, ref Guid eventContext);
-            [PreserveSig] int GetGroupingParam(out Guid groupingParam);
-            [PreserveSig] int SetGroupingParam(ref Guid groupingId, ref Guid eventContext);
-            [PreserveSig] int RegisterAudioSessionNotification(IntPtr newNotifications);
-            [PreserveSig] int UnregisterAudioSessionNotification(IntPtr newNotifications);
+            [PreserveSig] int GetSession(int index, [MarshalAs(UnmanagedType.Interface)] out object session);
         }
 
         [ComImport, Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -98,12 +84,12 @@ namespace ROBRUNRedux
                 Guid ctx = Guid.Empty;
                 for (int i = 0; i < count; i++)
                 {
-                    if (sessionEnum.GetSession(i, out var ctrl) != 0 || ctrl == null) continue;
+                    if (sessionEnum.GetSession(i, out object sessionObj) != 0 || sessionObj == null) continue;
 
                     try
                     {
                         bool isGame = false;
-                        if (ctrl is IAudioSessionControl2 c2)
+                        if (sessionObj is IAudioSessionControl2 c2)
                         {
                             c2.GetProcessId(out uint pid);
                             try
@@ -115,7 +101,7 @@ namespace ROBRUNRedux
                             catch { }
                         }
 
-                        if (!isGame && ctrl is ISimpleAudioVolume vol)
+                        if (!isGame && sessionObj is ISimpleAudioVolume vol)
                             vol.SetMasterVolume(level, ref ctx);
                     }
                     catch { }
