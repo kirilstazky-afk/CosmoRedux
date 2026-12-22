@@ -15,16 +15,31 @@ namespace ROBRUNRedux
         private const int WS_EX_NOACTIVATE = 0x08000000;
         private const int WS_EX_TOOLWINDOW = 0x00000080;
 
+        private const uint SWP_NOMOVE = 0x0002;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOACTIVATE = 0x0010;
+        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+
+        private const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
+
         [DllImport("user32.dll")]
         private static extern int GetWindowLong(IntPtr hwnd, int index);
 
         [DllImport("user32.dll")]
         private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
 
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
+            int X, int Y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint dwAffinity);
+
         private readonly ScreenSampler _sampler = new ScreenSampler();
         private readonly CloudSky _sky = new CloudSky();
         private readonly FpsBooster _booster = new FpsBooster();
         private readonly GameDetector _detector = new GameDetector();
+        private readonly FullscreenHelper _fullscreen = new FullscreenHelper();
         private AudioDucker? _audioDucker;
 
         private WriteableBitmap? _bitmap;
@@ -34,6 +49,8 @@ namespace ROBRUNRedux
         private const int RenderScaleDiv = 3;
         private int _bufW;
         private int _bufH;
+        private DateTime _lastTopmost = DateTime.MinValue;
+        private IntPtr _hwnd = IntPtr.Zero;
 
         public AppSettings Settings { get; set; } = new AppSettings();
 
@@ -47,15 +64,17 @@ namespace ROBRUNRedux
 
         private void OnSourceInitialized(object? sender, EventArgs e)
         {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+            _hwnd = new WindowInteropHelper(this).Handle;
+            int ex = GetWindowLong(_hwnd, GWL_EXSTYLE);
             ex |= WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
-            SetWindowLong(hwnd, GWL_EXSTYLE, ex);
+            SetWindowLong(_hwnd, GWL_EXSTYLE, ex);
+
+            // Чтобы оверлей не захватывал сам себя при StretchBlt
+            try { SetWindowDisplayAffinity(_hwnd, WDA_EXCLUDEFROMCAPTURE); } catch { }
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            // В WPF нет PrimaryScreenLeft/Top — используем VirtualScreenLeft/Top
             Left = SystemParameters.VirtualScreenLeft;
             Top = SystemParameters.VirtualScreenTop;
             Width = SystemParameters.PrimaryScreenWidth;
@@ -68,6 +87,8 @@ namespace ROBRUNRedux
             _frameBuffer = new byte[_bufW * _bufH * 4];
             _maskBuffer = new byte[_bufW * _bufH];
             OverlayImage.Source = _bitmap;
+
+            _fullscreen.EnableFullscreenOptimizationsForGame();
 
             if (Settings.DuckExternalAudio)
             {
@@ -85,7 +106,19 @@ namespace ROBRUNRedux
             if (!_detector.IsGameForeground())
             {
                 GammaRamp.Restore();
+                NightTint.Visibility = Visibility.Collapsed;
                 return;
+            }
+
+            // Принудительный borderless-режим для окна игры + удержание поверх
+            if ((DateTime.UtcNow - _lastTopmost).TotalMilliseconds > 500)
+            {
+                _lastTopmost = DateTime.UtcNow;
+                _fullscreen.EnsureBorderlessFullscreen();
+
+                if (_hwnd != IntPtr.Zero)
+                    SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
 
             if (!_booster.CanRender(Settings.OverlayFps))
@@ -109,9 +142,15 @@ namespace ROBRUNRedux
             }
 
             if (Settings.EnableGammaControl)
+            {
+                NightTint.Visibility = Visibility.Visible;
                 GammaRamp.ApplySoftNight(Settings.GammaBrightness, Settings.BlueShift);
+            }
             else
+            {
+                NightTint.Visibility = Visibility.Collapsed;
                 GammaRamp.Restore();
+            }
         }
 
         private void Cleanup()
