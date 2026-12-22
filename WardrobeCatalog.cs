@@ -271,7 +271,11 @@ namespace ROBRUNRedux
             _time += dt;
 
             var s = AppSettings.Current;
-            _mouse?.ConsumeDelta(out int mdx, out int mdy);
+
+            int mdx = 0;
+            int mdy = 0;
+            if (_mouse != null)
+                _mouse.ConsumeDelta(out mdx, out mdy);
 
             double targetX = Math.Clamp(-mdx * s.MouseParallaxFactor * 1.5, -45, 45);
             double targetY = Math.Clamp(-mdy * s.MouseParallaxFactor * 1.0, -25, 25);
