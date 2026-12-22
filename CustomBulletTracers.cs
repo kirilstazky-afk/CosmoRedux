@@ -30,9 +30,9 @@ namespace ROBRUNRedux
 
         private readonly Canvas _canvas;
         private readonly GameDetector _detector;
+        private readonly AudioShotDetector _shotDetector;
         private readonly List<Tracer> _tracers = new List<Tracer>();
         private readonly Random _rng = new Random();
-        private bool _wasDown;
         private double _lastSpawnMs = -1000;
 
         private class Tracer
@@ -42,10 +42,11 @@ namespace ROBRUNRedux
             public double StartMs, DurationMs;
         }
 
-        public CustomBulletTracers(Canvas canvas, GameDetector detector)
+        public CustomBulletTracers(Canvas canvas, GameDetector detector, AudioShotDetector shotDetector)
         {
             _canvas = canvas;
             _detector = detector;
+            _shotDetector = shotDetector;
         }
 
         public void Update(double nowMs)
@@ -58,12 +59,17 @@ namespace ROBRUNRedux
             }
 
             bool down = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-            if (down && !_wasDown && nowMs - _lastSpawnMs >= 65.0 && !IsCursorVisible() && _detector.IsGameForeground())
+            bool shotOk = !s.TracerRequireAudio || (_shotDetector != null && _shotDetector.WasShotRecently(70));
+
+            if (down && shotOk && !IsCursorVisible() && _detector.IsGameForeground())
             {
-                Spawn(nowMs);
-                _lastSpawnMs = nowMs;
+                double interval = Math.Clamp(s.TracerFireIntervalMs, 40.0, 400.0);
+                if (nowMs - _lastSpawnMs >= interval)
+                {
+                    Spawn(nowMs);
+                    _lastSpawnMs = nowMs;
+                }
             }
-            _wasDown = down;
 
             for (int i = _tracers.Count - 1; i >= 0; i--)
             {
