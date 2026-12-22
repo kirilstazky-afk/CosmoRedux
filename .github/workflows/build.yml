@@ -16,8 +16,11 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restore
-        run: dotnet restore ROBRUNRedux.csproj
+      - name: Publish
+        run: dotnet publish ROBRUNRedux.csproj -c Release -r win-x64 --self-contained true -o publish
 
-      - name: Build
-        run: dotnet build ROBRUNRedux.csproj -c Release --no-restore --nologo
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROBRUNRedux-win-x64
+          path: publish
