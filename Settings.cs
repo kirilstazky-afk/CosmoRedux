@@ -32,10 +32,13 @@ namespace ROBRUNRedux
         public string TracerColorHex { get; set; } = "#2F80ED";
         public double TracerThickness { get; set; } = 3.0;
         public double TracerTrailMs { get; set; } = 200.0;
+        public double TracerFireIntervalMs { get; set; } = 110.0;
+        public bool TracerRequireAudio { get; set; } = true;
+        public double TracerAudioThreshold { get; set; } = 0.10;
 
         public bool EnableWardrobe { get; set; } = true;
         public string EquippedItemId { get; set; } = "";
-        public double AnchorX { get; set; } = 0.50;
+        public double AnchorX { get; set; } = 0.30;
         public double AnchorY { get; set; } = 0.62;
         public double WardrobeOffsetX { get; set; } = 0.0;
         public double WardrobeOffsetY { get; set; } = 0.0;
