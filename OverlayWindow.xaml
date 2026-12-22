@@ -10,6 +10,8 @@
         IsHitTestVisible="False"
         Focusable="False">
     <Grid>
+        <!-- Мягкий ночной оттенок для полноэкрана (работает через DWM) -->
+        <Rectangle x:Name="NightTint" Fill="#160A1226" Visibility="Collapsed"/>
         <Image x:Name="OverlayImage"
                Stretch="Fill"
                RenderOptions.BitmapScalingMode="Linear"
