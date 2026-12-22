@@ -18,7 +18,6 @@
         </Border.Effect>
 
         <Grid ClipToBounds="True">
-            <!-- Фон: сетка + цветные пятна -->
             <Border Background="{StaticResource GridBrush}" IsHitTestVisible="False" Opacity="0.55"/>
             <Ellipse Width="420" Height="420" HorizontalAlignment="Right" VerticalAlignment="Top"
                      Margin="0,-180,-160,0" IsHitTestVisible="False">
@@ -52,7 +51,6 @@
                     <RowDefinition Height="66"/>
                 </Grid.RowDefinitions>
 
-                <!-- Верхняя панель -->
                 <Border Grid.Row="0" Background="#0B111E" CornerRadius="16,16,0,0" Padding="20,0"
                         BorderBrush="#18243D" BorderThickness="0,0,0,1">
                     <DockPanel LastChildFill="False">
@@ -86,96 +84,31 @@
                     </DockPanel>
                 </Border>
 
-                <!-- Основная часть -->
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="205"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Сайдбар -->
                     <Border Grid.Column="0" Background="{StaticResource SidebarBg}"
                             BorderBrush="#18243D" BorderThickness="0,0,1,0">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Sky" IsChecked="True" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M7,18 A4,4 0 0 1 7,10 A5,5 0 0 1 16,9 A4,4 0 0 1 17,18 Z"
-                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              Width="18" Height="16" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="Sky &amp; Clouds" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
-
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Wardrobe" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M8,3 L12,5 L16,3 L20,7 L18,10 L17,9 L17,20 L7,20 L7,9 L6,10 L4,7 Z"
-                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="Drip Wardrobe" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
-
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Tracers" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 M12,1 V6 M12,18 V23 M1,12 H6 M18,12 H23"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="Bullet Tracers" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
-
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Color" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M12,4 A8,8 0 1 0 12,20 A8,8 0 1 0 12,4 M12,1 V3 M12,21 V23 M1,12 H3 M21,12 H23"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="Color &amp; Gamma" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
-
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Performance" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M3,17 A9,9 0 1 1 21,17 M12,17 L16,10"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="Performance" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
-
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Audio" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M3,9 H7 L12,5 V19 L7,15 H3 Z M15,9 A4,4 0 0 1 15,15"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="Audio" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
-
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="About" Checked="OnNavChecked">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 M12,11 V17 M12,7 V8"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                              StrokeThickness="1.8" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
-                                        <TextBlock Text="About / ROB RUN" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </RadioButton>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Sky" IsChecked="True" Checked="OnNavChecked" Content="Sky &amp; Clouds"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Wardrobe" Checked="OnNavChecked" Content="Drip Wardrobe"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Crosshair" Checked="OnNavChecked" Content="Crosshair"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Tracers" Checked="OnNavChecked" Content="Bullet Tracers"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Color" Checked="OnNavChecked" Content="Color &amp; Gamma"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Performance" Checked="OnNavChecked" Content="Performance"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Audio" Checked="OnNavChecked" Content="Audio"/>
+                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="About" Checked="OnNavChecked" Content="About / ROB RUN"/>
                             </StackPanel>
 
                             <Border DockPanel.Dock="Bottom" Margin="12,0,12,12" Background="#101A2D"
                                     BorderBrush="#1E2C48" BorderThickness="1" CornerRadius="10" Padding="12,10">
                                 <StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Border Width="22" Height="22" CornerRadius="6" Background="#162847"
-                                                BorderBrush="#2F80ED" BorderThickness="1" Margin="0,0,8,0">
-                                            <Path Data="M2,20 L5,6 L12,13 L17,2 L22,13 L29,6 L32,20 Z"
-                                                  Fill="#F5B93B" Width="12" Height="9" Stretch="Uniform"/>
-                                        </Border>
-                                        <StackPanel>
-                                            <TextBlock Text="Cosmo Redux" Foreground="#DCE6F7" FontSize="12" FontWeight="SemiBold"/>
-                                            <TextBlock Text="BETA 0.1" Foreground="{StaticResource TextSub}" FontSize="10"/>
-                                        </StackPanel>
-                                    </StackPanel>
+                                    <TextBlock Text="Cosmo Redux" Foreground="#DCE6F7" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="BETA 0.1" Foreground="{StaticResource TextSub}" FontSize="10"/>
                                     <Border Height="1" Background="#1C2A44" Margin="0,8,0,8"/>
                                     <TextBlock Text="Hotkey: Insert — Open/Close menu" Foreground="{StaticResource TextDim}"
                                                FontSize="10" TextWrapping="Wrap"/>
@@ -185,7 +118,6 @@
                         </DockPanel>
                     </Border>
 
-                    <!-- Контент -->
                     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20,16">
                         <Grid>
 
@@ -242,12 +174,9 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="☾" Foreground="#B79BFF" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Night Mask" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold"/>
-                                            </StackPanel>
+                                            <TextBlock Text="Night Mask" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold"/>
                                             <TextBlock Text="Subtle cool tint outside, disabled inside buildings."
-                                                       Foreground="{StaticResource TextSub}" FontSize="11" Margin="24,3,0,0"/>
+                                                       Foreground="{StaticResource TextSub}" FontSize="11"/>
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" x:Name="ChkNightMask" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Click="OnAnyChanged" VerticalAlignment="Center"/>
                                     </Grid>
@@ -255,10 +184,7 @@
 
                                 <Border Style="{StaticResource CardBorderStyle}">
                                     <StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                            <TextBlock Text="⚙" Foreground="#8ED0FF" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Additional Settings" Foreground="{StaticResource TextWhite}" FontSize="13" FontWeight="SemiBold"/>
-                                        </StackPanel>
+                                        <TextBlock Text="Additional Settings" Foreground="{StaticResource TextWhite}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10"/>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -310,11 +236,8 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="👕" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Drip Wardrobe (2D Overlay)" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                            <TextBlock x:Name="LblEquipped" Text="Equipped: none" Foreground="{StaticResource TextSub}" FontSize="12" Margin="24,3,0,0"/>
+                                            <TextBlock Text="Drip Wardrobe (2D Overlay)" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="LblEquipped" Text="Equipped: none" Foreground="{StaticResource TextSub}" FontSize="12"/>
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" x:Name="ChkWardrobe" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Click="OnAnyChanged" VerticalAlignment="Center"/>
                                     </Grid>
@@ -329,12 +252,10 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBox x:Name="TxtSearch" Grid.Column="0" Height="34" Background="#141F35" Foreground="White" CaretBrush="White"
-                                                     BorderBrush="#263552" Padding="10,6" FontSize="12"
-                                                     TextChanged="OnFilterChanged"/>
+                                                     BorderBrush="#263552" Padding="10,6" FontSize="12" TextChanged="OnFilterChanged"/>
                                             <ComboBox x:Name="CmbCategory" Grid.Column="1" Height="34" Margin="8,0"
                                                       Background="#141F35" Foreground="White" BorderBrush="#263552"
-                                                      FontSize="12" Padding="8,4"
-                                                      SelectionChanged="OnFilterChanged"/>
+                                                      FontSize="12" Padding="8,4" SelectionChanged="OnFilterChanged"/>
                                             <Button Grid.Column="2" Content="⟳ Refresh" Style="{StaticResource SecondaryButtonStyle}" Click="BtnRefreshWardrobe_Click"/>
                                         </Grid>
 
@@ -433,6 +354,162 @@
                                 </Border>
                             </StackPanel>
 
+                            <!-- CROSSHAIR -->
+                            <StackPanel x:Name="PageCrosshair" Visibility="Collapsed">
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Custom Crosshair" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="2D aiming reticle centered on screen. Hides automatically when cursor is visible."
+                                                       Foreground="{StaticResource TextSub}" FontSize="11"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" x:Name="ChkCrosshair" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Click="OnAnyChanged" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Style" Foreground="{StaticResource TextWhite}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <WrapPanel>
+                                            <RadioButton x:Name="RbCHStyle0" Style="{StaticResource PresetButtonStyle}" GroupName="CHStyle" Content="Cross + Dot" IsChecked="True" Checked="OnCrosshairStyleChecked"/>
+                                            <RadioButton x:Name="RbCHStyle1" Style="{StaticResource PresetButtonStyle}" GroupName="CHStyle" Content="Dot Only" Checked="OnCrosshairStyleChecked"/>
+                                            <RadioButton x:Name="RbCHStyle2" Style="{StaticResource PresetButtonStyle}" GroupName="CHStyle" Content="Circle" Checked="OnCrosshairStyleChecked"/>
+                                            <RadioButton x:Name="RbCHStyle3" Style="{StaticResource PresetButtonStyle}" GroupName="CHStyle" Content="Cross + Ring + Dot" Checked="OnCrosshairStyleChecked"/>
+                                            <RadioButton x:Name="RbCHStyle4" Style="{StaticResource PresetButtonStyle}" GroupName="CHStyle" Content="Cross Only" Checked="OnCrosshairStyleChecked"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Color" Foreground="{StaticResource TextWhite}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <WrapPanel>
+                                            <RadioButton Style="{StaticResource PresetButtonStyle}" GroupName="CHColor" Content="Green" Tag="#00FF66" Checked="OnCrosshairColorPreset"/>
+                                            <RadioButton Style="{StaticResource PresetButtonStyle}" GroupName="CHColor" Content="Red" Tag="#FF3B30" Checked="OnCrosshairColorPreset"/>
+                                            <RadioButton Style="{StaticResource PresetButtonStyle}" GroupName="CHColor" Content="Yellow" Tag="#FFE94D" Checked="OnCrosshairColorPreset"/>
+                                            <RadioButton Style="{StaticResource PresetButtonStyle}" GroupName="CHColor" Content="Cyan" Tag="#00E5FF" Checked="OnCrosshairColorPreset"/>
+                                            <RadioButton Style="{StaticResource PresetButtonStyle}" GroupName="CHColor" Content="Magenta" Tag="#FF44FF" Checked="OnCrosshairColorPreset"/>
+                                            <RadioButton Style="{StaticResource PresetButtonStyle}" GroupName="CHColor" Content="White" Tag="#FFFFFF" Checked="OnCrosshairColorPreset"/>
+                                        </WrapPanel>
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Custom HEX" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" x:Name="TxtCrosshairHex" Height="30" Background="#141F35" Foreground="White"
+                                                     CaretBrush="White" BorderBrush="#263552" Padding="6,3"
+                                                     Text="#00FF66" TextChanged="OnCrosshairHexChanged"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Length / Radius" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHSize" Style="{StaticResource ModernSliderStyle}" Minimum="2" Maximum="40" Value="10" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHSize" Text="10.0" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Thickness" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHThickness" Style="{StaticResource ModernSliderStyle}" Minimum="1" Maximum="8" Value="2" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHThickness" Text="2.0" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Gap (center)" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHGap" Style="{StaticResource ModernSliderStyle}" Minimum="0" Maximum="30" Value="5" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHGap" Text="5.0" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Center Dot Size" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHDot" Style="{StaticResource ModernSliderStyle}" Minimum="0" Maximum="10" Value="3" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHDot" Text="3.0" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Opacity (%)" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHOpacity" Style="{StaticResource ModernSliderStyle}" Minimum="10" Maximum="100" Value="90" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHOpacity" Text="90%" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Offset X (px)" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHOffsetX" Style="{StaticResource ModernSliderStyle}" Minimum="-400" Maximum="400" Value="0" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHOffsetX" Text="0" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Offset Y (px)" Foreground="{StaticResource TextWhite}" FontSize="12" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" x:Name="SldCHOffsetY" Style="{StaticResource ModernSliderStyle}" Minimum="-400" Maximum="400" Value="0" ValueChanged="OnAnySliderChanged"/>
+                                            <Border Grid.Column="2" Style="{StaticResource PercentBoxStyle}" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LblCHOffsetY" Text="0" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <CheckBox x:Name="ChkCHOutline" Style="{StaticResource SquareCheckBoxStyle}" Content="Dark outline around reticle" IsChecked="True" Click="OnAnyChanged"/>
+                                        <CheckBox x:Name="ChkCHHideOnCursor" Style="{StaticResource SquareCheckBoxStyle}" Content="Hide when cursor is visible" IsChecked="True" Click="OnAnyChanged" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
                             <!-- TRACERS -->
                             <StackPanel x:Name="PageTracers" Visibility="Collapsed">
                                 <Border Style="{StaticResource CardBorderStyle}">
@@ -442,12 +519,9 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="✦" Foreground="#8ED0FF" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Visual Bullet Tracers" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                            <TextBlock Text="Cosmetic 2D flash while LMB is held (auto-fire) when cursor is hidden."
-                                                       Foreground="{StaticResource TextSub}" FontSize="11" Margin="22,3,0,0"/>
+                                            <TextBlock Text="Visual Bullet Tracers" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="2D flash on real shots (LMB + cursor hidden + audio peak)."
+                                                       Foreground="{StaticResource TextSub}" FontSize="11"/>
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" x:Name="ChkTracers" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Click="OnAnyChanged" VerticalAlignment="Center"/>
                                     </Grid>
@@ -502,7 +576,7 @@
                                                 <TextBlock x:Name="LblTracerTrail" Text="200" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                         </Grid>
-                                        <Grid>
+                                        <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="130"/>
                                                 <ColumnDefinition Width="*"/>
@@ -514,6 +588,7 @@
                                                 <TextBlock x:Name="LblTracerInterval" Text="110" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                         </Grid>
+                                        <CheckBox x:Name="ChkTracerAudio" Style="{StaticResource SquareCheckBoxStyle}" Content="Require audio peak (real shot only)" IsChecked="True" Click="OnAnyChanged"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -527,12 +602,9 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="☀" Foreground="#F5B93B" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Soft Night Gamma" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
-                                            </StackPanel>
+                                            <TextBlock Text="Soft Night Gamma" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
                                             <TextBlock Text="Slight darken &amp; cool shift, restores on Alt-Tab."
-                                                       Foreground="{StaticResource TextSub}" FontSize="11" Margin="22,3,0,0"/>
+                                                       Foreground="{StaticResource TextSub}" FontSize="11"/>
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" x:Name="ChkGamma" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Click="OnAnyChanged" VerticalAlignment="Center"/>
                                     </Grid>
@@ -667,39 +739,20 @@
                                         <TextBlock Text="Целевая версия клиента: 1.3.5 (ROBRUN)." Foreground="{StaticResource TextSub}" FontSize="11" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
-
-                                <Border Style="{StaticResource CardBorderStyle}">
-                                    <StackPanel>
-                                        <TextBlock Text="Как выглядит игра" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                        <TextBlock Foreground="{StaticResource TextSub}" FontSize="12" TextWrapping="Wrap"
-                                                   Text="Город низкополигональный, полу-реалистичный: широкие улицы, пальмы, невысокие здания с вывесками ROB RUN, полицейские седаны и пикапы. Сверху слева — мини-карта и полоски HP/брони, внизу — слоты оружия и предметов. Камера от третьего лица держит персонажа примерно в одной экранной зоне (Anchor ≈ 0.50 ширины, 0.62 высоты)."/>
-                                    </StackPanel>
-                                </Border>
-
                                 <Border Style="{StaticResource CardBorderStyle}">
                                     <StackPanel>
                                         <TextBlock Text="Что делает Cosmo Redux" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                         <TextBlock Foreground="{StaticResource TextSub}" FontSize="12" TextWrapping="Wrap"
-                                                   Text="Внешний визуальный оверлей поверх окна игры: процедурное объёмное небо (Cosmo Night / Lava / Purple), мягкая ночная гамма, 2D-спрайты одежды Drip Wardrobe с калибровкой Anchor/Offset/Scale, светящиеся 2D-трассеры по ЛКМ (включая авто-режим при удержании), меню настроек по клавише Insert. В доме небо плавно затухает, через окна остаётся реальное небо игры."/>
+                                                   Text="Внешний визуальный оверлей поверх окна игры: процедурное объёмное небо (Cosmo Night / Lava / Purple), мягкая ночная гамма, 2D-спрайты одежды Drip Wardrobe, настраиваемый прицел, светящиеся 2D-трассеры по ЛКМ (реальный выстрел через аудио-пик), меню настроек по клавише Insert."/>
                                     </StackPanel>
                                 </Border>
-
                                 <Border Style="{StaticResource CardBorderStyle}">
                                     <StackPanel>
-                                        <TextBlock Text="Как это работает технически" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Технически" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                         <TextBlock Foreground="{StaticResource TextSub}" FontSize="12" TextWrapping="Wrap"
-                                                   Text="Приложение работает как отдельное прозрачное окно поверх экрана через стандартные Windows API (WS_EX_LAYERED / WS_EX_TRANSPARENT / Topmost). Оно не читает и не изменяет память процесса игры, не делает DLL-инъекций, не хукает DirectX/Vulkan и не заменяет файлы игры. Захват экрана и Raw Input используются только для косметики."/>
+                                                   Text="Приложение работает как отдельное прозрачное окно поверх экрана через стандартные Windows API. Оно не читает и не изменяет память процесса игры, не делает DLL-инъекций, не хукает DirectX/Vulkan и не заменяет файлы игры."/>
                                     </StackPanel>
                                 </Border>
-
-                                <Border Style="{StaticResource CardBorderStyle}">
-                                    <StackPanel>
-                                        <TextBlock Text="Важно: правила и риски" Foreground="#FFB020" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                        <TextBlock Foreground="{StaticResource TextSub}" FontSize="12" TextWrapping="Wrap"
-                                                   Text="ROB RUN использует Easy Anti-Cheat (EAC) и правила Kefir. Сторонние оверлеи могут нарушать правила игры. Гарантии «0% бана» нет — используй на свой риск. Оверлей не даёт преимуществ в PvP/ограблениях: только визуал (небо, гамма, 2D-одежда, косметический трассер)."/>
-                                    </StackPanel>
-                                </Border>
-
                                 <Border Style="{StaticResource CardBorderStyle}">
                                     <StackPanel Orientation="Horizontal">
                                         <Button Style="{StaticResource PrimaryButtonStyle}" Click="BtnLaunchGame_Click" Margin="0,0,10,0">
@@ -725,28 +778,14 @@
                 <!-- Футер -->
                 <Border Grid.Row="2" Background="{StaticResource FooterBg}" CornerRadius="0,0,16,16" Padding="20,0">
                     <DockPanel LastChildFill="False">
-                        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource DividerGradient}" VerticalAlignment="Top" Margin="0,0,0,0"/>
-
                         <Button x:Name="BtnStart" DockPanel.Dock="Left" Style="{StaticResource PrimaryButtonStyle}" Click="BtnStart_Click" VerticalAlignment="Center" Margin="0,0,10,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="▶" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Start Overlay" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-
-                        <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButtonStyle}" Click="BtnSave_Click" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💾" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Save Settings" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButtonStyle}" Click="BtnLaunchGame_Click" VerticalAlignment="Center" Margin="10,0,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🚀" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Launch ROB RUN" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                        <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButtonStyle}" Click="BtnSave_Click" VerticalAlignment="Center" Content="💾 Save Settings"/>
+                        <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButtonStyle}" Click="BtnLaunchGame_Click" VerticalAlignment="Center" Margin="10,0,0,0" Content="🚀 Launch ROB RUN"/>
 
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#22C55E" Margin="0,0,8,0"
