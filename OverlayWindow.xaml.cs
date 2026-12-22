@@ -55,8 +55,9 @@ namespace ROBRUNRedux
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            Left = SystemParameters.PrimaryScreenLeft;
-            Top = SystemParameters.PrimaryScreenTop;
+            // В WPF нет PrimaryScreenLeft/Top — используем VirtualScreenLeft/Top
+            Left = SystemParameters.VirtualScreenLeft;
+            Top = SystemParameters.VirtualScreenTop;
             Width = SystemParameters.PrimaryScreenWidth;
             Height = SystemParameters.PrimaryScreenHeight;
 
