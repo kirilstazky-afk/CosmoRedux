@@ -33,6 +33,7 @@ namespace ROBRUNRedux
         private readonly List<Tracer> _tracers = new List<Tracer>();
         private readonly Random _rng = new Random();
         private bool _wasDown;
+        private double _lastSpawnMs = -1000;
 
         private class Tracer
         {
@@ -57,8 +58,11 @@ namespace ROBRUNRedux
             }
 
             bool down = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-            if (down && !_wasDown && !IsCursorVisible() && _detector.IsGameForeground())
+            if (down && !_wasDown && nowMs - _lastSpawnMs >= 65.0 && !IsCursorVisible() && _detector.IsGameForeground())
+            {
                 Spawn(nowMs);
+                _lastSpawnMs = nowMs;
+            }
             _wasDown = down;
 
             for (int i = _tracers.Count - 1; i >= 0; i--)
@@ -83,13 +87,15 @@ namespace ROBRUNRedux
             var s = AppSettings.Current;
             double w = SystemParameters.PrimaryScreenWidth;
             double h = SystemParameters.PrimaryScreenHeight;
+            double scaleH = h / 1080.0;
 
             double startX = w * 0.56 + (_rng.NextDouble() - 0.5) * w * 0.02;
             double startY = h * 0.92 + (_rng.NextDouble() - 0.5) * h * 0.01;
-            double endX = w * 0.50 + (_rng.NextDouble() - 0.5) * w * 0.01;
-            double endY = h * 0.50 + (_rng.NextDouble() - 0.5) * h * 0.01;
+            double endX = w * 0.50 + (_rng.NextDouble() - 0.5) * w * 0.015;
+            double endY = h * 0.50 + (_rng.NextDouble() - 0.5) * h * 0.015;
 
             Color color = ParseColor(s.TracerColorHex);
+            double thickness = Math.Clamp(s.TracerThickness, 1.0, 10.0) * Math.Clamp(scaleH, 0.75, 2.0);
 
             var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
             brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 0.0));
@@ -101,7 +107,7 @@ namespace ROBRUNRedux
             {
                 X1 = startX, Y1 = startY, X2 = endX, Y2 = endY,
                 Stroke = brush,
-                StrokeThickness = Math.Clamp(s.TracerThickness, 1.0, 10.0),
+                StrokeThickness = thickness,
                 StrokeStartLineCap = PenLineCap.Round,
                 StrokeEndLineCap = PenLineCap.Round,
                 IsHitTestVisible = false,
@@ -110,8 +116,8 @@ namespace ROBRUNRedux
 
             var head = new Ellipse
             {
-                Width = Math.Clamp(s.TracerThickness, 1.0, 10.0) * 3.0,
-                Height = Math.Clamp(s.TracerThickness, 1.0, 10.0) * 3.0,
+                Width = thickness * 3.0,
+                Height = thickness * 3.0,
                 Fill = Brushes.White,
                 IsHitTestVisible = false,
                 Effect = new DropShadowEffect { BlurRadius = 12, ShadowDepth = 0, Opacity = 1.0, Color = color }
