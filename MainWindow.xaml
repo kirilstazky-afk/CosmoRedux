@@ -95,7 +95,6 @@
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
                                 <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Sky" IsChecked="True" Checked="OnNavChecked" Content="Sky &amp; Clouds"/>
-                                <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Wardrobe" Checked="OnNavChecked" Content="Drip Wardrobe"/>
                                 <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Crosshair" Checked="OnNavChecked" Content="Crosshair"/>
                                 <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Tracers" Checked="OnNavChecked" Content="Bullet Tracers"/>
                                 <RadioButton Style="{StaticResource NavButtonStyle}" GroupName="Nav" Tag="Color" Checked="OnNavChecked" Content="Color &amp; Gamma"/>
@@ -222,133 +221,6 @@
                                                     </Border>
                                                 </Grid>
                                             </StackPanel>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <!-- WARDROBE -->
-                            <StackPanel x:Name="PageWardrobe" Visibility="Collapsed">
-                                <Border Style="{StaticResource CardBorderStyle}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Text="Drip Wardrobe (2D Overlay)" Foreground="{StaticResource TextWhite}" FontSize="15" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="LblEquipped" Text="Equipped: none" Foreground="{StaticResource TextSub}" FontSize="12"/>
-                                        </StackPanel>
-                                        <CheckBox Grid.Column="1" x:Name="ChkWardrobe" Style="{StaticResource ToggleSwitchStyle}" IsChecked="True" Click="OnAnyChanged" VerticalAlignment="Center"/>
-                                    </Grid>
-                                </Border>
-
-                                <Border Style="{StaticResource CardBorderStyle}">
-                                    <StackPanel>
-                                        <Grid Margin="0,0,0,10">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="140"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox x:Name="TxtSearch" Grid.Column="0" Height="34" Background="#141F35" Foreground="White" CaretBrush="White"
-                                                     BorderBrush="#263552" Padding="10,6" FontSize="12" TextChanged="OnFilterChanged"/>
-                                            <ComboBox x:Name="CmbCategory" Grid.Column="1" Height="34" Margin="8,0"
-                                                      Background="#141F35" Foreground="White" BorderBrush="#263552"
-                                                      FontSize="12" Padding="8,4" SelectionChanged="OnFilterChanged"/>
-                                            <Button Grid.Column="2" Content="⟳ Refresh" Style="{StaticResource SecondaryButtonStyle}" Click="BtnRefreshWardrobe_Click"/>
-                                        </Grid>
-
-                                        <ListBox x:Name="LstWardrobe" Height="215" Background="#0C1322" BorderBrush="#22304D"
-                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="OnWardrobeSelected">
-                                            <ListBox.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <WrapPanel Orientation="Horizontal"/>
-                                                </ItemsPanelTemplate>
-                                            </ListBox.ItemsPanel>
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Width="94" Height="108" Margin="4" Background="#141E32"
-                                                            BorderBrush="#22324F" BorderThickness="1" CornerRadius="8" Padding="4">
-                                                        <StackPanel>
-                                                            <Image Source="{Binding Thumbnail}" Width="72" Height="66" Stretch="Uniform" HorizontalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding Name}" Foreground="#DCE6F7" FontSize="10"
-                                                                       TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                                        </StackPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
-
-                                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                            <Button Content="Unequip" Style="{StaticResource SecondaryButtonStyle}" Click="BtnUnequip_Click" Margin="0,0,8,0"/>
-                                            <Button Content="Reset Anchor" Style="{StaticResource SecondaryButtonStyle}" Click="BtnResetAnchor_Click"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource CardBorderStyle}">
-                                    <StackPanel>
-                                        <TextBlock Text="Calibration" Foreground="{StaticResource TextWhite}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="110"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="50"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Anchor X (0..1)" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
-                                            <Slider Grid.Column="1" x:Name="SldAnchorX" Style="{StaticResource ModernSliderStyle}" Minimum="0" Maximum="1" Value="0.30" ValueChanged="OnAnySliderChanged"/>
-                                            <TextBlock Grid.Column="2" x:Name="LblAnchorX" Text="0.30" Foreground="White" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="110"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="50"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Anchor Y (0..1)" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
-                                            <Slider Grid.Column="1" x:Name="SldAnchorY" Style="{StaticResource ModernSliderStyle}" Minimum="0" Maximum="1" Value="0.62" ValueChanged="OnAnySliderChanged"/>
-                                            <TextBlock Grid.Column="2" x:Name="LblAnchorY" Text="0.62" Foreground="White" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="110"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="50"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Offset X" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
-                                            <Slider Grid.Column="1" x:Name="SldOffX" Style="{StaticResource ModernSliderStyle}" Minimum="-300" Maximum="300" Value="0" ValueChanged="OnAnySliderChanged"/>
-                                            <TextBlock Grid.Column="2" x:Name="LblOffX" Text="0" Foreground="White" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="110"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="50"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Offset Y" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
-                                            <Slider Grid.Column="1" x:Name="SldOffY" Style="{StaticResource ModernSliderStyle}" Minimum="-300" Maximum="300" Value="0" ValueChanged="OnAnySliderChanged"/>
-                                            <TextBlock Grid.Column="2" x:Name="LblOffY" Text="0" Foreground="White" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="110"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="50"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Scale" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
-                                            <Slider Grid.Column="1" x:Name="SldScale" Style="{StaticResource ModernSliderStyle}" Minimum="0.2" Maximum="3.0" Value="1.0" ValueChanged="OnAnySliderChanged"/>
-                                            <TextBlock Grid.Column="2" x:Name="LblScale" Text="1.00" Foreground="White" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="110"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="50"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Mouse Sway" Foreground="{StaticResource TextSub}" FontSize="11" VerticalAlignment="Center"/>
-                                            <Slider Grid.Column="1" x:Name="SldMouseParallax" Style="{StaticResource ModernSliderStyle}" Minimum="0" Maximum="1" Value="0.35" ValueChanged="OnAnySliderChanged"/>
-                                            <TextBlock Grid.Column="2" x:Name="LblMouseParallax" Text="0.35" Foreground="White" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
@@ -741,9 +613,16 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorderStyle}">
                                     <StackPanel>
+                                        <TextBlock Text="Что изменилось в этой версии" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                        <TextBlock Foreground="{StaticResource TextSub}" FontSize="12" TextWrapping="Wrap"
+                                                   Text="Модуль 2D-одежды (Drip Wardrobe / Skins) удалён из Cosmo Redux: плоские 2D-спрайты не могли корректно следовать за 3D-анимацией персонажа (повороты, бег, приседы), выглядели чужеродно и работали нестабильно. В сборке оставлены только те функции, которые работают стабильно и выглядят цельно: небо/облака, прицел, трассеры, цвет/гамма, производительность, звук."/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
                                         <TextBlock Text="Что делает Cosmo Redux" Foreground="{StaticResource TextWhite}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                         <TextBlock Foreground="{StaticResource TextSub}" FontSize="12" TextWrapping="Wrap"
-                                                   Text="Внешний визуальный оверлей поверх окна игры: процедурное объёмное небо (Cosmo Night / Lava / Purple), мягкая ночная гамма, 2D-спрайты одежды Drip Wardrobe, настраиваемый прицел, светящиеся 2D-трассеры по ЛКМ (реальный выстрел через аудио-пик), меню настроек по клавише Insert."/>
+                                                   Text="Внешний визуальный оверлей поверх окна игры: процедурное объёмное небо (Cosmo Night / Lava / Purple), мягкая ночная гамма, настраиваемый прицел, светящиеся 2D-трассеры по реальному выстрелу (ЛКМ + скрытый курсор + пик звука), меню настроек по клавише Insert."/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorderStyle}">
@@ -761,10 +640,10 @@
                                                 <TextBlock Text="Launch ROB RUN" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Click="BtnOpenSkins_Click">
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Click="BtnOpenSettingsFolder_Click">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="📁" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Open Skins folder" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Open Settings folder" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
