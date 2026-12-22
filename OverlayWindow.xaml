@@ -15,13 +15,6 @@
                Stretch="Fill"
                RenderOptions.BitmapScalingMode="Linear"
                SnapsToDevicePixels="False"/>
-        <Canvas x:Name="WardrobeCanvas" IsHitTestVisible="False">
-            <Image x:Name="WardrobeImage"
-                   Visibility="Collapsed"
-                   Stretch="Fill"
-                   RenderOptions.BitmapScalingMode="HighQuality"
-                   SnapsToDevicePixels="False"/>
-        </Canvas>
         <Canvas x:Name="TracerCanvas" IsHitTestVisible="False"/>
         <Canvas x:Name="CrosshairCanvas" IsHitTestVisible="False"/>
     </Grid>
