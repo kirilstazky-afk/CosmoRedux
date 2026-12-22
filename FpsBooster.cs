@@ -23,20 +23,22 @@ namespace ROBRUNRedux
                 return false;
 
             _lastRenderMs = now;
+            return true;
+        }
+
+        public void MarkFrame(double nowMs)
+        {
             _frames++;
-
             if (_fpsWindowStartMs == 0)
-                _fpsWindowStartMs = now;
+                _fpsWindowStartMs = nowMs;
 
-            double elapsed = now - _fpsWindowStartMs;
+            double elapsed = nowMs - _fpsWindowStartMs;
             if (elapsed >= 1000.0)
             {
                 CurrentOverlayFps = (int)Math.Round(_frames * 1000.0 / elapsed);
                 _frames = 0;
-                _fpsWindowStartMs = now;
+                _fpsWindowStartMs = nowMs;
             }
-
-            return true;
         }
     }
 }
