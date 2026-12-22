@@ -37,8 +37,7 @@ namespace ROBRUNRedux
             _fpsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
             _fpsTimer.Tick += (_, _) =>
             {
-                if (_overlay != null) LblFps.Text = $"Overlay FPS: {_overlay.CurrentOverlayFps}";
-                else LblFps.Text = "Overlay FPS: --";
+                LblFps.Text = _overlay != null ? $"Overlay FPS: {_overlay.CurrentOverlayFps}" : "Overlay FPS: --";
             };
             _fpsTimer.Start();
         }
@@ -75,6 +74,7 @@ namespace ROBRUNRedux
             PageColor.Visibility = tag == "Color" ? Visibility.Visible : Visibility.Collapsed;
             PagePerformance.Visibility = tag == "Performance" ? Visibility.Visible : Visibility.Collapsed;
             PageAudio.Visibility = tag == "Audio" ? Visibility.Visible : Visibility.Collapsed;
+            PageAbout.Visibility = tag == "About" ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void OnPresetChecked(object sender, RoutedEventArgs e)
@@ -152,7 +152,7 @@ namespace ROBRUNRedux
             {
                 Settings.EquippedItemId = item.Id;
                 LblEquipped.Text = $"Equipped: {item.Name}";
-                if (_overlay != null) _overlay.ApplyOutfit(item.Id);
+                _overlay?.ApplyOutfit(item.Id);
                 PushToOverlay();
             }
         }
@@ -168,12 +168,12 @@ namespace ROBRUNRedux
 
         private void BtnResetAnchor_Click(object sender, RoutedEventArgs e)
         {
-            SldAnchorX.Value = 0.42;
-            SldAnchorY.Value = 0.58;
+            SldAnchorX.Value = 0.50;
+            SldAnchorY.Value = 0.62;
             SldOffX.Value = 0;
             SldOffY.Value = 0;
             SldScale.Value = 1.0;
-            SldMouseParallax.Value = 0.45;
+            SldMouseParallax.Value = 0.35;
         }
 
         private void PushToOverlay()
@@ -353,8 +353,48 @@ namespace ROBRUNRedux
                 _overlay.Close();
                 _overlay = null;
                 LblStatus.Text = "Overlay: Ready";
-                BtnStart.Content = "▶ Start Overlay";
             }
+        }
+
+        private void BtnLaunchGame_Click(object sender, RoutedEventArgs e)
+        {
+            if (GameLauncher.LaunchOrFocus(out string msg))
+            {
+                LblStatus.Text = msg;
+            }
+            else
+            {
+                var dlg = new Microsoft.Win32.OpenFileDialog
+                {
+                    Title = "Select ROBRUN.exe",
+                    Filter = "Executable (*.exe)|*.exe"
+                };
+                if (dlg.ShowDialog() == true)
+                {
+                    Settings.RobRunExePath = dlg.FileName;
+                    SaveSettingsToDisk();
+                    AppSettings.Current = Settings;
+                    GameLauncher.LaunchOrFocus(out msg);
+                    LblStatus.Text = msg;
+                }
+            }
+        }
+
+        private void BtnOpenSkins_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Skins");
+                if (Directory.Exists(path))
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = path,
+                        UseShellExecute = true
+                    });
+                }
+            }
+            catch { }
         }
 
         private void BtnMinimize_Click(object sender, RoutedEventArgs e)
