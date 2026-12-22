@@ -23,5 +23,6 @@
                    SnapsToDevicePixels="False"/>
         </Canvas>
         <Canvas x:Name="TracerCanvas" IsHitTestVisible="False"/>
+        <Canvas x:Name="CrosshairCanvas" IsHitTestVisible="False"/>
     </Grid>
 </Window>
