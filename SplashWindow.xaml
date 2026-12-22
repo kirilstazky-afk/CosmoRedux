@@ -1,0 +1,90 @@
+<Window x:Class="ROBRUNRedux.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Width="700" Height="400"
+        WindowStartupLocation="CenterScreen">
+    <Grid ClipToBounds="True">
+        <Border CornerRadius="18" Background="#060A13" BorderBrush="#1B2A48" BorderThickness="1.5">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="50" ShadowDepth="0" Opacity="0.65" Color="#000000"/>
+            </Border.Effect>
+
+            <Grid ClipToBounds="True">
+                <!-- Подсветка -->
+                <Ellipse x:Name="Glow" Width="620" Height="220"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsHitTestVisible="False" Opacity="0">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FF2F80ED" Offset="0"/>
+                            <GradientStop Color="#002F80ED" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- Молнии/волны -->
+                <Canvas HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Width="700" Height="400" IsHitTestVisible="False">
+                    <Path x:Name="Wave1" Stroke="#3B82F6" StrokeThickness="2.4"
+                          Opacity="0"
+                          Data="M 0,210 C 130,120 220,270 340,200 C 430,148 520,240 700,160">
+                        <Path.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Color="#2F80ED" Opacity="1"/>
+                        </Path.Effect>
+                    </Path>
+                    <Path x:Name="Wave2" Stroke="#8ED0FF" StrokeThickness="1.5"
+                          Opacity="0"
+                          Data="M 20,235 C 160,160 250,260 370,215 C 460,182 550,230 680,195">
+                        <Path.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="0" Color="#8ED0FF" Opacity="1"/>
+                        </Path.Effect>
+                    </Path>
+                    <Path x:Name="Wave3" Stroke="#1E5BC6" StrokeThickness="3.0"
+                          Opacity="0"
+                          Data="M 10,185 C 150,120 260,230 390,185 C 500,150 590,200 690,170">
+                        <Path.Effect>
+                            <DropShadowEffect BlurRadius="22" ShadowDepth="0" Color="#1E5BC6" Opacity="1"/>
+                        </Path.Effect>
+                    </Path>
+                </Canvas>
+
+                <!-- Текст -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="TitleBlock"
+                               Text="Cosmo Redux"
+                               Foreground="#F4F7FC"
+                               FontSize="50"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               Opacity="0">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="22" ShadowDepth="0" Color="#2F80ED" Opacity="0.95"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <TextBlock x:Name="SubtitleBlock"
+                               Text="BETA 0.1 · Cosmetic Overlay for ROB RUN"
+                               Foreground="#8EA0BF"
+                               FontSize="15"
+                               Margin="0,12,0,0"
+                               HorizontalAlignment="Center"
+                               Opacity="0"/>
+
+                    <TextBlock x:Name="LineBlock"
+                               Text="────────  LEGAL 2D VISUAL OVERLAY  ────────"
+                               Foreground="#3B82F6"
+                               FontSize="11"
+                               Margin="0,18,0,0"
+                               HorizontalAlignment="Center"
+                               Opacity="0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
