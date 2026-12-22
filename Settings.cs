@@ -4,15 +4,13 @@ namespace ROBRUNRedux
     {
         public static AppSettings Current { get; set; } = new AppSettings();
 
-        public int SkyPreset { get; set; } = 0; // 0 Cosmo, 1 Lava, 2 Purple
-
+        public int SkyPreset { get; set; } = 0;
         public bool EnableNightSky { get; set; } = true;
-        public double SkyOpacity { get; set; } = 72.0;
+        public double SkyOpacity { get; set; } = 74.0;
         public bool EnableNightMask { get; set; } = true;
         public bool EnableClouds { get; set; } = true;
         public bool EnableStars { get; set; } = true;
-
-        public double CloudDensity { get; set; } = 78.0;
+        public double CloudDensity { get; set; } = 80.0;
         public double ParallaxSpeed { get; set; } = 22.0;
         public double StarIntensity { get; set; } = 60.0;
 
@@ -22,12 +20,26 @@ namespace ROBRUNRedux
         public double NightMaskStrength { get; set; } = 22.0;
 
         public int OverlayFps { get; set; } = 30;
-        public int RenderScaleDiv { get; set; } = 3;
+        public int RenderScaleDiv { get; set; } = 2;
         public bool ForceBorderless { get; set; } = true;
 
         public bool DuckExternalAudio { get; set; } = false;
         public double ExternalVolume { get; set; } = 35.0;
 
         public double SkyMaxScreenRatio { get; set; } = 0.62;
+
+        public bool EnableTracers { get; set; } = true;
+        public string TracerColorHex { get; set; } = "#2F80ED";
+        public double TracerThickness { get; set; } = 3.0;
+        public double TracerTrailMs { get; set; } = 200.0;
+
+        public bool EnableWardrobe { get; set; } = true;
+        public string EquippedItemId { get; set; } = "";
+        public double AnchorX { get; set; } = 0.42;
+        public double AnchorY { get; set; } = 0.58;
+        public double WardrobeOffsetX { get; set; } = 0.0;
+        public double WardrobeOffsetY { get; set; } = 0.0;
+        public double WardrobeScale { get; set; } = 1.0;
+        public double MouseParallaxFactor { get; set; } = 0.45;
     }
 }
