@@ -17,10 +17,10 @@ namespace ROBRUNRedux
         [DllImport("user32.dll")]
         private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
 
-        private static ushort[]? _originalRamp;
+        private static ushort[] _originalRamp;
         private static bool _applied;
 
-        public static void ApplySoftNight(double brightness, double blueShift)
+        public static void ApplySoftNight(double brightnessPercent, double blueShift)
         {
             IntPtr hdc = GetDC(IntPtr.Zero);
             if (hdc == IntPtr.Zero) return;
@@ -33,8 +33,8 @@ namespace ROBRUNRedux
                     GetDeviceGammaRamp(hdc, _originalRamp);
                 }
 
-                brightness = Math.Clamp(brightness, 0.70, 1.00);
-                blueShift = Math.Clamp(blueShift, 0.0, 0.12);
+                double brightness = Math.Clamp(brightnessPercent / 100.0, 0.70, 1.00);
+                double shift = Math.Clamp(blueShift / 100.0, 0.0, 0.12);
 
                 ushort[] ramp = new ushort[3 * 256];
                 for (int i = 0; i < 256; i++)
@@ -42,9 +42,9 @@ namespace ROBRUNRedux
                     double t = i / 255.0;
                     double curve = Math.Pow(t, 1.0 / Math.Max(0.55, brightness));
 
-                    double r = curve * (1.0 - blueShift * 0.35);
-                    double g = curve * (1.0 - blueShift * 0.10);
-                    double b = curve * (1.0 + blueShift);
+                    double r = curve * (1.0 - shift * 0.30);
+                    double g = curve * (1.0 - shift * 0.08);
+                    double b = curve * (1.0 + shift * 0.85);
 
                     ramp[i] = (ushort)(Math.Clamp(r, 0.0, 1.0) * 65535);
                     ramp[256 + i] = (ushort)(Math.Clamp(g, 0.0, 1.0) * 65535);
