@@ -35,8 +35,6 @@ namespace ROBRUNRedux
         private AudioDucker _audioDucker;
         private AudioShotDetector _shotDetector;
 
-        private RawMouseInput _rawMouse;
-        private DripWardrobeRenderer _wardrobe;
         private CustomBulletTracers _tracers;
         private CrosshairRenderer _crosshair;
 
@@ -57,17 +55,16 @@ namespace ROBRUNRedux
         private readonly Stopwatch _sw = Stopwatch.StartNew();
         private double _lastFrameMs;
         private bool _wasInsertDown;
-        private string _lastEquippedId = "";
 
         public AppSettings Settings { get; set; } = new AppSettings();
         public int CurrentOverlayFps => _booster.CurrentOverlayFps;
         public Action OnRequestMenu { get; set; }
 
-        public OverlayWindow(WardrobeCatalog catalog)
+        public OverlayWindow()
         {
             InitializeComponent();
             SourceInitialized += OnSourceInitialized;
-            Loaded += (_, _) => OnLoaded(catalog);
+            Loaded += (_, _) => OnLoaded();
             Closed += (_, _) => Cleanup();
         }
 
@@ -80,36 +77,18 @@ namespace ROBRUNRedux
             try { SetWindowDisplayAffinity(_hwnd, WDA_EXCLUDEFROMCAPTURE); } catch { }
         }
 
-        private void OnLoaded(WardrobeCatalog catalog)
+        private void OnLoaded()
         {
             RecreateBuffer();
-            _rawMouse = new RawMouseInput();
-            _rawMouse.Register(_hwnd);
-
-            _wardrobe = new DripWardrobeRenderer(WardrobeImage, _detector, _rawMouse, catalog);
 
             _shotDetector = new AudioShotDetector();
             _shotDetector.Start();
             _tracers = new CustomBulletTracers(TracerCanvas, _detector, _shotDetector);
-
             _crosshair = new CrosshairRenderer(CrosshairCanvas, _detector);
-
-            if (!string.IsNullOrEmpty(Settings.EquippedItemId))
-            {
-                _lastEquippedId = Settings.EquippedItemId;
-                _wardrobe.SetOutfit(_lastEquippedId);
-            }
 
             _fullscreen.EnableFullscreenOptimizationsForGame();
             UpdateAudioDucker();
             CompositionTarget.Rendering += OnRendering;
-        }
-
-        public void ApplyOutfit(string id)
-        {
-            Settings.EquippedItemId = id;
-            _lastEquippedId = id;
-            _wardrobe?.SetOutfit(id);
         }
 
         public void RecreateBuffer()
@@ -180,13 +159,6 @@ namespace ROBRUNRedux
                     SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
 
-            if (_lastEquippedId != Settings.EquippedItemId)
-            {
-                _lastEquippedId = Settings.EquippedItemId;
-                _wardrobe?.SetOutfit(_lastEquippedId);
-            }
-
-            _wardrobe?.Update(dt);
             _tracers?.Update(nowMs);
             _crosshair?.Update(dt);
 
@@ -283,8 +255,6 @@ namespace ROBRUNRedux
         {
             CompositionTarget.Rendering -= OnRendering;
             GammaRamp.Restore();
-            _rawMouse?.Dispose();
-            _wardrobe?.Dispose();
             _tracers?.Dispose();
             _crosshair?.Dispose();
             _shotDetector?.Dispose();
