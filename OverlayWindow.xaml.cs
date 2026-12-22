@@ -31,6 +31,7 @@ namespace ROBRUNRedux
         private readonly CloudSky _sky = new CloudSky();
         private readonly FpsBooster _booster = new FpsBooster();
         private readonly GameDetector _detector = new GameDetector();
+        private readonly FullscreenHelper _fullscreen = new FullscreenHelper();
         private AudioDucker _audioDucker;
 
         private RawMouseInput _rawMouse;
@@ -92,6 +93,7 @@ namespace ROBRUNRedux
                 _wardrobe.SetOutfit(_lastEquippedId);
             }
 
+            _fullscreen.EnableFullscreenOptimizationsForGame();
             UpdateAudioDucker();
             CompositionTarget.Rendering += OnRendering;
         }
@@ -123,11 +125,14 @@ namespace ROBRUNRedux
         {
             if (Settings.DuckExternalAudio)
             {
-                _audioDucker ??= new AudioDucker();
+                if (_audioDucker == null) _audioDucker = new AudioDucker();
                 float vol = (float)Math.Clamp(Settings.ExternalVolume / 100.0, 0.05, 1.0);
                 _audioDucker.SetExternalAppsVolume(vol);
             }
-            else _audioDucker?.SetExternalAppsVolume(1.0f);
+            else if (_audioDucker != null)
+            {
+                _audioDucker.SetExternalAppsVolume(1.0f);
+            }
         }
 
         private void OnRendering(object sender, EventArgs e)
@@ -140,10 +145,8 @@ namespace ROBRUNRedux
             if (dt < 0) dt = 0;
             _lastFrameMs = nowMs;
 
-            // Горячая клавиша Insert (0x2D) — открыть меню
             bool insDown = (GetAsyncKeyState(0x2D) & 0x8000) != 0;
-            if (insDown && !_wasInsertDown)
-                OnRequestMenu?.Invoke();
+            if (insDown && !_wasInsertDown) OnRequestMenu?.Invoke();
             _wasInsertDown = insDown;
 
             if (_lastScaleDiv != Math.Clamp(Settings.RenderScaleDiv, 1, 4))
@@ -162,23 +165,22 @@ namespace ROBRUNRedux
                 if (Settings.ForceBorderless)
                 {
                     IntPtr gh = _detector.GetGameWindowHandle();
-                    EnsureBorderless(gh);
+                    _fullscreen.EnsureBorderlessFullscreen(gh);
                 }
 
                 if (_hwnd != IntPtr.Zero)
                     SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
 
-            // Одежда и трассеры — каждый кадр (без отставания)
             if (_lastEquippedId != Settings.EquippedItemId)
             {
                 _lastEquippedId = Settings.EquippedItemId;
                 _wardrobe?.SetOutfit(_lastEquippedId);
             }
+
             _wardrobe?.Update(dt);
             _tracers?.Update(nowMs);
 
-            // Небо — с лимитом FPS оверлея
             if (_booster.CanRender(Settings.OverlayFps))
             {
                 if (Settings.EnableNightSky)
@@ -206,19 +208,29 @@ namespace ROBRUNRedux
         {
             bool wantTint = Settings.EnableNightMask && !_sampler.IsInterior;
             byte alpha = (byte)Math.Clamp((int)(Settings.NightMaskStrength * 1.1), 0, 68);
+
             if (!wantTint || alpha == 0)
             {
-                if (_lastTintVisible) { NightTint.Visibility = Visibility.Collapsed; _lastTintVisible = false; }
+                if (_lastTintVisible)
+                {
+                    NightTint.Visibility = Visibility.Collapsed;
+                    _lastTintVisible = false;
+                }
                 return;
             }
+
             if (!_lastTintVisible || alpha != _lastTintAlpha || Settings.SkyPreset != _lastTintPreset)
             {
                 byte r = 6, g = 14, b = 36;
                 if (Settings.SkyPreset == 1) { r = 28; g = 6; b = 4; }
                 else if (Settings.SkyPreset == 2) { r = 14; g = 6; b = 36; }
+
                 NightTint.Fill = new SolidColorBrush(Color.FromArgb(alpha, r, g, b));
                 NightTint.Visibility = Visibility.Visible;
-                _lastTintVisible = true; _lastTintAlpha = alpha; _lastTintPreset = Settings.SkyPreset;
+
+                _lastTintVisible = true;
+                _lastTintAlpha = alpha;
+                _lastTintPreset = Settings.SkyPreset;
             }
         }
 
@@ -226,8 +238,9 @@ namespace ROBRUNRedux
         {
             if (Settings.EnableGammaControl)
             {
-                if (!_gammaApplied || Math.Abs(Settings.GammaBrightness - _lastGammaBrightness) > 0.1
-                                   || Math.Abs(Settings.BlueShift - _lastBlueShift) > 0.1)
+                if (!_gammaApplied
+                    || Math.Abs(Settings.GammaBrightness - _lastGammaBrightness) > 0.1
+                    || Math.Abs(Settings.BlueShift - _lastBlueShift) > 0.1)
                 {
                     GammaRamp.ApplySoftNight(Settings.GammaBrightness, Settings.BlueShift);
                     _gammaApplied = true;
@@ -235,28 +248,26 @@ namespace ROBRUNRedux
                     _lastBlueShift = Settings.BlueShift;
                 }
             }
-            else if (_gammaApplied) { GammaRamp.Restore(); _gammaApplied = false; }
+            else if (_gammaApplied)
+            {
+                GammaRamp.Restore();
+                _gammaApplied = false;
+            }
         }
 
         private void RestoreVisuals()
         {
-            if (_lastTintVisible) { NightTint.Visibility = Visibility.Collapsed; _lastTintVisible = false; }
-            if (_gammaApplied) { GammaRamp.Restore(); _gammaApplied = false; }
-        }
-
-        private void EnsureBorderless(IntPtr gameHwnd)
-        {
-            if (gameHwnd == IntPtr.Zero) return;
-            try
+            if (_lastTintVisible)
             {
-                const int GWL_STYLE = -16;
-                const int WS_CAPTION = 0x00C00000;
-                const int WS_THICKFRAME = 0x00040000;
-                int style = GetWindowLong(gameHwnd, GWL_STYLE);
-                int newStyle = (style & ~(WS_CAPTION | WS_THICKFRAME));
-                if (newStyle != style) SetWindowLong(gameHwnd, GWL_STYLE, newStyle);
+                NightTint.Visibility = Visibility.Collapsed;
+                _lastTintVisible = false;
             }
-            catch { }
+
+            if (_gammaApplied)
+            {
+                GammaRamp.Restore();
+                _gammaApplied = false;
+            }
         }
 
         private void Cleanup()
