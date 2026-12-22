@@ -8,5 +8,15 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>ROBRUNRedux</AssemblyName>
     <RootNamespace>ROBRUNRedux</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+    <Resource Include="logo.png" />
+  </ItemGroup>
 </Project>
