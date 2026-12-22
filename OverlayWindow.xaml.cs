@@ -33,6 +33,7 @@ namespace ROBRUNRedux
         private readonly GameDetector _detector = new GameDetector();
         private readonly FullscreenHelper _fullscreen = new FullscreenHelper();
         private AudioDucker _audioDucker;
+        private AudioShotDetector _shotDetector;
 
         private RawMouseInput _rawMouse;
         private DripWardrobeRenderer _wardrobe;
@@ -85,7 +86,10 @@ namespace ROBRUNRedux
             _rawMouse.Register(_hwnd);
 
             _wardrobe = new DripWardrobeRenderer(WardrobeImage, _detector, _rawMouse, catalog);
-            _tracers = new CustomBulletTracers(TracerCanvas, _detector);
+
+            _shotDetector = new AudioShotDetector();
+            _shotDetector.Start();
+            _tracers = new CustomBulletTracers(TracerCanvas, _detector, _shotDetector);
 
             if (!string.IsNullOrEmpty(Settings.EquippedItemId))
             {
@@ -277,6 +281,7 @@ namespace ROBRUNRedux
             _rawMouse?.Dispose();
             _wardrobe?.Dispose();
             _tracers?.Dispose();
+            _shotDetector?.Dispose();
             _audioDucker?.Dispose();
             _sampler.Dispose();
         }
