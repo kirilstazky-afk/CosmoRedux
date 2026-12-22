@@ -6,6 +6,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANDIDATES = [os.path.join(ROOT, "original_atlas.png")] + sorted(
     glob.glob(os.path.join(ROOT, "file_*.png"))
@@ -53,14 +57,14 @@ def find_runs(has):
 
 def main():
     if not os.path.isfile(SRC):
-        print("Атлас не найден — создаю пустую папку Skins")
+        print("Atlas not found - creating empty Skins folder")
         os.makedirs(OUT_DIR, exist_ok=True)
         Image.new("RGBA", (64, 64), (43, 43, 43, 255)).save(os.path.join(OUT_DIR, "atlas.png"))
         with open(os.path.join(OUT_DIR, "atlas.json"), "w", encoding="utf-8") as f:
             json.dump({"Items": []}, f)
         sys.exit(0)
 
-    print("Использую атлас:", SRC)
+    print("Using atlas:", SRC)
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(CUT_DIR, exist_ok=True)
 
@@ -79,7 +83,7 @@ def main():
 
     row_has = mask.any(axis=1)
     row_runs = find_runs(row_has)
-    print("Рядов найдено:", len(row_runs))
+    print("Rows found:", len(row_runs))
 
     items = []
     for r_idx, (y0, y1) in enumerate(row_runs):
@@ -121,7 +125,7 @@ def main():
                 "W": int(w), "H": int(h),
             })
 
-    print("Вырезано предметов:", len(items))
+    print("Items cut:", len(items))
 
     cols = 20
     rows = (len(items) + cols - 1) // cols if items else 1
@@ -158,7 +162,7 @@ def main():
         sheet.paste(crop, (gx, gy), crop)
     sheet.save(PREVIEW)
 
-    print("Готово: Skins/atlas.png, Skins/atlas.json, Skins/cut/, preview_sheet.png")
+    print("Done: Skins/atlas.png, Skins/atlas.json, Skins/cut/, preview_sheet.png")
 
 
 if __name__ == "__main__":
