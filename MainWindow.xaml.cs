@@ -65,7 +65,6 @@ namespace ROBRUNRedux
                 st.BeginAnimation(ScaleTransform.ScaleYProperty, sc);
             }
 
-            // Пульсация зелёной точки
             var pulseOpacity = new DoubleAnimation(1.0, 0.35, TimeSpan.FromMilliseconds(900))
             {
                 AutoReverse = true,
@@ -117,6 +116,7 @@ namespace ROBRUNRedux
             {
                 "Sky" => PageSky,
                 "Wardrobe" => PageWardrobe,
+                "Crosshair" => PageCrosshair,
                 "Tracers" => PageTracers,
                 "Color" => PageColor,
                 "Performance" => PagePerformance,
@@ -127,6 +127,7 @@ namespace ROBRUNRedux
 
             PageSky.Visibility = Visibility.Collapsed;
             PageWardrobe.Visibility = Visibility.Collapsed;
+            PageCrosshair.Visibility = Visibility.Collapsed;
             PageTracers.Visibility = Visibility.Collapsed;
             PageColor.Visibility = Visibility.Collapsed;
             PagePerformance.Visibility = Visibility.Collapsed;
@@ -177,6 +178,26 @@ namespace ROBRUNRedux
         }
 
         private void OnTracerHexChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_loaded) return;
+            ReadFromUi();
+            PushToOverlay();
+        }
+
+        private void OnCrosshairColorPreset(object sender, RoutedEventArgs e)
+        {
+            if (!_loaded || sender is not RadioButton rb || rb.Tag is not string hex) return;
+            TxtCrosshairHex.Text = hex;
+        }
+
+        private void OnCrosshairHexChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_loaded) return;
+            ReadFromUi();
+            PushToOverlay();
+        }
+
+        private void OnCrosshairStyleChecked(object sender, RoutedEventArgs e)
         {
             if (!_loaded) return;
             ReadFromUi();
@@ -292,6 +313,13 @@ namespace ROBRUNRedux
             if (LblOffY != null) LblOffY.Text = $"{(int)SldOffY.Value}";
             if (LblScale != null) LblScale.Text = $"{SldScale.Value:F2}";
             if (LblMouseParallax != null) LblMouseParallax.Text = $"{SldMouseParallax.Value:F2}";
+            if (LblCHSize != null) LblCHSize.Text = $"{SldCHSize.Value:F1}";
+            if (LblCHThickness != null) LblCHThickness.Text = $"{SldCHThickness.Value:F1}";
+            if (LblCHGap != null) LblCHGap.Text = $"{SldCHGap.Value:F1}";
+            if (LblCHDot != null) LblCHDot.Text = $"{SldCHDot.Value:F1}";
+            if (LblCHOpacity != null) LblCHOpacity.Text = $"{(int)SldCHOpacity.Value}%";
+            if (LblCHOffsetX != null) LblCHOffsetX.Text = $"{(int)SldCHOffsetX.Value}";
+            if (LblCHOffsetY != null) LblCHOffsetY.Text = $"{(int)SldCHOffsetY.Value}";
         }
 
         private void LoadSettings()
@@ -329,11 +357,29 @@ namespace ROBRUNRedux
             SldScale.Value = Math.Clamp(Settings.WardrobeScale, 0.2, 3.0);
             SldMouseParallax.Value = Math.Clamp(Settings.MouseParallaxFactor, 0, 1);
 
+            ChkCrosshair.IsChecked = Settings.EnableCrosshair;
+            RbCHStyle0.IsChecked = Settings.CrosshairStyle == 0;
+            RbCHStyle1.IsChecked = Settings.CrosshairStyle == 1;
+            RbCHStyle2.IsChecked = Settings.CrosshairStyle == 2;
+            RbCHStyle3.IsChecked = Settings.CrosshairStyle == 3;
+            RbCHStyle4.IsChecked = Settings.CrosshairStyle == 4;
+            TxtCrosshairHex.Text = Settings.CrosshairColorHex;
+            SldCHSize.Value = Math.Clamp(Settings.CrosshairSize, 2, 40);
+            SldCHThickness.Value = Math.Clamp(Settings.CrosshairThickness, 1, 8);
+            SldCHGap.Value = Math.Clamp(Settings.CrosshairGap, 0, 30);
+            SldCHDot.Value = Math.Clamp(Settings.CrosshairDotSize, 0, 10);
+            SldCHOpacity.Value = Math.Clamp(Settings.CrosshairOpacity, 10, 100);
+            SldCHOffsetX.Value = Math.Clamp(Settings.CrosshairOffsetX, -400, 400);
+            SldCHOffsetY.Value = Math.Clamp(Settings.CrosshairOffsetY, -400, 400);
+            ChkCHOutline.IsChecked = Settings.CrosshairOutline;
+            ChkCHHideOnCursor.IsChecked = Settings.CrosshairHideWhenCursor;
+
             ChkTracers.IsChecked = Settings.EnableTracers;
-            if (TxtTracerHex != null) TxtTracerHex.Text = Settings.TracerColorHex;
+            TxtTracerHex.Text = Settings.TracerColorHex;
             SldTracerThick.Value = Math.Clamp(Settings.TracerThickness, 1, 8);
             SldTracerTrail.Value = Math.Clamp(Settings.TracerTrailMs, 80, 400);
             SldTracerInterval.Value = Math.Clamp(Settings.TracerFireIntervalMs, 40, 300);
+            ChkTracerAudio.IsChecked = Settings.TracerRequireAudio;
 
             ChkGamma.IsChecked = Settings.EnableGammaControl;
             SldGamma.Value = Settings.GammaBrightness;
@@ -375,11 +421,29 @@ namespace ROBRUNRedux
             Settings.WardrobeScale = SldScale.Value;
             Settings.MouseParallaxFactor = SldMouseParallax.Value;
 
+            Settings.EnableCrosshair = ChkCrosshair.IsChecked == true;
+            if (RbCHStyle1.IsChecked == true) Settings.CrosshairStyle = 1;
+            else if (RbCHStyle2.IsChecked == true) Settings.CrosshairStyle = 2;
+            else if (RbCHStyle3.IsChecked == true) Settings.CrosshairStyle = 3;
+            else if (RbCHStyle4.IsChecked == true) Settings.CrosshairStyle = 4;
+            else Settings.CrosshairStyle = 0;
+            Settings.CrosshairColorHex = string.IsNullOrWhiteSpace(TxtCrosshairHex.Text) ? "#00FF66" : TxtCrosshairHex.Text.Trim();
+            Settings.CrosshairSize = SldCHSize.Value;
+            Settings.CrosshairThickness = SldCHThickness.Value;
+            Settings.CrosshairGap = SldCHGap.Value;
+            Settings.CrosshairDotSize = SldCHDot.Value;
+            Settings.CrosshairOpacity = SldCHOpacity.Value;
+            Settings.CrosshairOffsetX = SldCHOffsetX.Value;
+            Settings.CrosshairOffsetY = SldCHOffsetY.Value;
+            Settings.CrosshairOutline = ChkCHOutline.IsChecked == true;
+            Settings.CrosshairHideWhenCursor = ChkCHHideOnCursor.IsChecked == true;
+
             Settings.EnableTracers = ChkTracers.IsChecked == true;
             Settings.TracerColorHex = string.IsNullOrWhiteSpace(TxtTracerHex.Text) ? "#2F80ED" : TxtTracerHex.Text.Trim();
             Settings.TracerThickness = SldTracerThick.Value;
             Settings.TracerTrailMs = SldTracerTrail.Value;
             Settings.TracerFireIntervalMs = SldTracerInterval.Value;
+            Settings.TracerRequireAudio = ChkTracerAudio.IsChecked == true;
 
             Settings.EnableGammaControl = ChkGamma.IsChecked == true;
             Settings.GammaBrightness = SldGamma.Value;
