@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +15,8 @@ namespace ROBRUNRedux
     {
         private AppSettings Settings { get; set; } = new AppSettings();
         private OverlayWindow _overlay;
+        private WardrobeCatalog _catalog;
+        private List<WardrobeItem> _allItems = new List<WardrobeItem>();
         private readonly string _settingsPath;
         private readonly DispatcherTimer _fpsTimer;
         private bool _loaded;
@@ -26,23 +30,38 @@ namespace ROBRUNRedux
 
             LoadSettings();
             AppSettings.Current = Settings;
+            InitCatalog();
             ApplyToUi();
             _loaded = true;
 
-            _fpsTimer = new DispatcherTimer
+            _fpsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+            _fpsTimer.Tick += (_, _) =>
             {
-                Interval = TimeSpan.FromMilliseconds(500)
+                if (_overlay != null) LblFps.Text = $"Overlay FPS: {_overlay.CurrentOverlayFps}";
+                else LblFps.Text = "Overlay FPS: --";
             };
-            _fpsTimer.Tick += (_, _) => UpdateFpsLabel();
             _fpsTimer.Start();
+        }
+
+        private void InitCatalog()
+        {
+            _catalog = new WardrobeCatalog();
+            _catalog.Load();
+            _allItems = _catalog.Items;
+
+            if (CmbCategory != null)
+            {
+                CmbCategory.Items.Clear();
+                foreach (var cat in _catalog.Categories) CmbCategory.Items.Add(cat);
+                CmbCategory.SelectedIndex = 0;
+            }
+            ApplyWardrobeFilter();
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
-            {
                 try { DragMove(); } catch { }
-            }
         }
 
         private void OnNavChecked(object sender, RoutedEventArgs e)
@@ -51,6 +70,8 @@ namespace ROBRUNRedux
             if (sender is not RadioButton rb || rb.Tag is not string tag) return;
 
             PageSky.Visibility = tag == "Sky" ? Visibility.Visible : Visibility.Collapsed;
+            PageWardrobe.Visibility = tag == "Wardrobe" ? Visibility.Visible : Visibility.Collapsed;
+            PageTracers.Visibility = tag == "Tracers" ? Visibility.Visible : Visibility.Collapsed;
             PageColor.Visibility = tag == "Color" ? Visibility.Visible : Visibility.Collapsed;
             PagePerformance.Visibility = tag == "Performance" ? Visibility.Visible : Visibility.Collapsed;
             PageAudio.Visibility = tag == "Audio" ? Visibility.Visible : Visibility.Collapsed;
@@ -59,23 +80,100 @@ namespace ROBRUNRedux
         private void OnPresetChecked(object sender, RoutedEventArgs e)
         {
             if (!_loaded) return;
-            ReadFromUi(updatePreset: true);
+            ReadFromUi();
             PushToOverlay();
         }
 
-        private void OnAnyToggleClick(object sender, RoutedEventArgs e)
+        private void OnTracerColorPreset(object sender, RoutedEventArgs e)
+        {
+            if (!_loaded || sender is not RadioButton rb || rb.Tag is not string hex) return;
+            TxtTracerHex.Text = hex;
+        }
+
+        private void OnTracerHexChanged(object sender, TextChangedEventArgs e)
         {
             if (!_loaded) return;
-            ReadFromUi(updatePreset: false);
+            ReadFromUi();
+            PushToOverlay();
+        }
+
+        private void OnAnyChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_loaded) return;
+            ReadFromUi();
             PushToOverlay();
         }
 
         private void OnAnySliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (!_loaded) return;
-            UpdatePercentLabels();
-            ReadFromUi(updatePreset: false);
+            UpdateLabels();
+            ReadFromUi();
             PushToOverlay();
+        }
+
+        private void OnFilterChanged(object sender, EventArgs e)
+        {
+            if (!_loaded) return;
+            ApplyWardrobeFilter();
+        }
+
+        private void BtnRefreshWardrobe_Click(object sender, RoutedEventArgs e)
+        {
+            _catalog?.Load();
+            _allItems = _catalog?.Items ?? new List<WardrobeItem>();
+            if (CmbCategory != null)
+            {
+                CmbCategory.Items.Clear();
+                foreach (var cat in _catalog.Categories) CmbCategory.Items.Add(cat);
+                CmbCategory.SelectedIndex = 0;
+            }
+            ApplyWardrobeFilter();
+        }
+
+        private void ApplyWardrobeFilter()
+        {
+            if (LstWardrobe == null) return;
+            string search = (TxtSearch?.Text ?? "").Trim().ToLowerInvariant();
+            string cat = CmbCategory?.SelectedItem as string ?? "All";
+
+            var filtered = _allItems.Where(it =>
+                (cat == "All" || string.Equals(it.Category, cat, StringComparison.OrdinalIgnoreCase)) &&
+                (search.Length == 0 || (it.Name ?? "").ToLowerInvariant().Contains(search))
+            ).ToList();
+
+            LstWardrobe.ItemsSource = filtered;
+        }
+
+        private void OnWardrobeSelected(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_loaded) return;
+            if (LstWardrobe.SelectedItem is WardrobeItem item)
+            {
+                Settings.EquippedItemId = item.Id;
+                LblEquipped.Text = $"Equipped: {item.Name}";
+                if (_overlay != null) _overlay.ApplyOutfit(item.Id);
+                PushToOverlay();
+            }
+        }
+
+        private void BtnUnequip_Click(object sender, RoutedEventArgs e)
+        {
+            Settings.EquippedItemId = "";
+            LblEquipped.Text = "Equipped: none";
+            LstWardrobe.SelectedItem = null;
+            _overlay?.ApplyOutfit("");
+            PushToOverlay();
+        }
+
+        private void BtnResetAnchor_Click(object sender, RoutedEventArgs e)
+        {
+            SldAnchorX.Value = 0.42;
+            SldAnchorY.Value = 0.58;
+            SldOffX.Value = 0;
+            SldOffY.Value = 0;
+            SldScale.Value = 1.0;
+            SldMouseParallax.Value = 0.45;
         }
 
         private void PushToOverlay()
@@ -88,7 +186,7 @@ namespace ROBRUNRedux
             }
         }
 
-        private void UpdatePercentLabels()
+        private void UpdateLabels()
         {
             if (LblSkyOpacity != null) LblSkyOpacity.Text = $"{(int)SldSkyOpacity.Value}%";
             if (LblCloudDensity != null) LblCloudDensity.Text = $"{(int)SldCloudDensity.Value}%";
@@ -99,6 +197,14 @@ namespace ROBRUNRedux
             if (LblOverlayFps != null) LblOverlayFps.Text = $"{(int)SldOverlayFps.Value}";
             if (LblRenderScale != null) LblRenderScale.Text = $"1/{(int)SldRenderScale.Value}";
             if (LblExternalVol != null) LblExternalVol.Text = $"{(int)SldExternalVol.Value}%";
+            if (LblTracerThick != null) LblTracerThick.Text = $"{SldTracerThick.Value:F1}";
+            if (LblTracerTrail != null) LblTracerTrail.Text = $"{(int)SldTracerTrail.Value}";
+            if (LblAnchorX != null) LblAnchorX.Text = $"{SldAnchorX.Value:F2}";
+            if (LblAnchorY != null) LblAnchorY.Text = $"{SldAnchorY.Value:F2}";
+            if (LblOffX != null) LblOffX.Text = $"{(int)SldOffX.Value}";
+            if (LblOffY != null) LblOffY.Text = $"{(int)SldOffY.Value}";
+            if (LblScale != null) LblScale.Text = $"{SldScale.Value:F2}";
+            if (LblMouseParallax != null) LblMouseParallax.Text = $"{SldMouseParallax.Value:F2}";
         }
 
         private void LoadSettings()
@@ -107,8 +213,7 @@ namespace ROBRUNRedux
             {
                 if (File.Exists(_settingsPath))
                 {
-                    string json = File.ReadAllText(_settingsPath);
-                    var loaded = JsonSerializer.Deserialize<AppSettings>(json);
+                    var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsPath));
                     if (loaded != null) Settings = loaded;
                 }
             }
@@ -128,7 +233,19 @@ namespace ROBRUNRedux
             RbPresetNight.IsChecked = Settings.SkyPreset == 0;
             RbPresetLava.IsChecked = Settings.SkyPreset == 1;
             RbPresetPurple.IsChecked = Settings.SkyPreset == 2;
-            UpdatePreview();
+
+            ChkWardrobe.IsChecked = Settings.EnableWardrobe;
+            SldAnchorX.Value = Settings.AnchorX;
+            SldAnchorY.Value = Settings.AnchorY;
+            SldOffX.Value = Math.Clamp(Settings.WardrobeOffsetX, -300, 300);
+            SldOffY.Value = Math.Clamp(Settings.WardrobeOffsetY, -300, 300);
+            SldScale.Value = Math.Clamp(Settings.WardrobeScale, 0.2, 3.0);
+            SldMouseParallax.Value = Math.Clamp(Settings.MouseParallaxFactor, 0, 1);
+
+            ChkTracers.IsChecked = Settings.EnableTracers;
+            if (TxtTracerHex != null) TxtTracerHex.Text = Settings.TracerColorHex;
+            SldTracerThick.Value = Math.Clamp(Settings.TracerThickness, 1, 8);
+            SldTracerTrail.Value = Math.Clamp(Settings.TracerTrailMs, 80, 400);
 
             ChkGamma.IsChecked = Settings.EnableGammaControl;
             SldGamma.Value = Settings.GammaBrightness;
@@ -142,10 +259,13 @@ namespace ROBRUNRedux
             ChkDuck.IsChecked = Settings.DuckExternalAudio;
             SldExternalVol.Value = Settings.ExternalVolume;
 
-            UpdatePercentLabels();
+            if (!string.IsNullOrEmpty(Settings.EquippedItemId))
+                LblEquipped.Text = $"Equipped: {Settings.EquippedItemId}";
+
+            UpdateLabels();
         }
 
-        private void ReadFromUi(bool updatePreset = true)
+        private void ReadFromUi()
         {
             Settings.EnableNightSky = ChkSky.IsChecked == true;
             Settings.SkyOpacity = SldSkyOpacity.Value;
@@ -155,13 +275,22 @@ namespace ROBRUNRedux
             Settings.CloudDensity = SldCloudDensity.Value;
             Settings.ParallaxSpeed = SldParallax.Value;
 
-            if (updatePreset)
-            {
-                if (RbPresetLava.IsChecked == true) Settings.SkyPreset = 1;
-                else if (RbPresetPurple.IsChecked == true) Settings.SkyPreset = 2;
-                else Settings.SkyPreset = 0;
-                UpdatePreview();
-            }
+            if (RbPresetLava.IsChecked == true) Settings.SkyPreset = 1;
+            else if (RbPresetPurple.IsChecked == true) Settings.SkyPreset = 2;
+            else Settings.SkyPreset = 0;
+
+            Settings.EnableWardrobe = ChkWardrobe.IsChecked == true;
+            Settings.AnchorX = SldAnchorX.Value;
+            Settings.AnchorY = SldAnchorY.Value;
+            Settings.WardrobeOffsetX = SldOffX.Value;
+            Settings.WardrobeOffsetY = SldOffY.Value;
+            Settings.WardrobeScale = SldScale.Value;
+            Settings.MouseParallaxFactor = SldMouseParallax.Value;
+
+            Settings.EnableTracers = ChkTracers.IsChecked == true;
+            Settings.TracerColorHex = string.IsNullOrWhiteSpace(TxtTracerHex.Text) ? "#2F80ED" : TxtTracerHex.Text.Trim();
+            Settings.TracerThickness = SldTracerThick.Value;
+            Settings.TracerTrailMs = SldTracerTrail.Value;
 
             Settings.EnableGammaControl = ChkGamma.IsChecked == true;
             Settings.GammaBrightness = SldGamma.Value;
@@ -176,28 +305,12 @@ namespace ROBRUNRedux
             Settings.ExternalVolume = SldExternalVol.Value;
         }
 
-        private void UpdatePreview()
-        {
-            if (SkyPreviewBorder == null) return;
-
-            if (RbPresetLava.IsChecked == true)
-                SkyPreviewBorder.Background = new LinearGradientBrush(
-                    Color.FromRgb(26, 8, 8), Color.FromRgb(214, 74, 24), 90);
-            else if (RbPresetPurple.IsChecked == true)
-                SkyPreviewBorder.Background = new LinearGradientBrush(
-                    Color.FromRgb(14, 8, 42), Color.FromRgb(136, 58, 186), 90);
-            else
-                SkyPreviewBorder.Background = new LinearGradientBrush(
-                    Color.FromRgb(6, 16, 40), Color.FromRgb(36, 78, 148), 90);
-        }
-
         private void SaveSettingsToDisk()
         {
             try
             {
                 string dir = Path.GetDirectoryName(_settingsPath);
-                if (!string.IsNullOrEmpty(dir))
-                    Directory.CreateDirectory(dir);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(_settingsPath,
                     JsonSerializer.Serialize(Settings, new JsonSerializerOptions { WriteIndented = true }));
             }
@@ -219,9 +332,19 @@ namespace ROBRUNRedux
 
             if (_overlay == null)
             {
-                _overlay = new OverlayWindow { Settings = Settings };
+                _overlay = new OverlayWindow(_catalog) { Settings = Settings };
+                _overlay.OnRequestMenu = () =>
+                {
+                    Dispatcher.Invoke(() =>
+                    {
+                        WindowState = WindowState.Normal;
+                        Activate();
+                        Topmost = true;
+                        Topmost = false;
+                    });
+                };
                 _overlay.Show();
-                LblStatus.Text = "Overlay: Active";
+                LblStatus.Text = "Overlay: Active (Insert = Menu)";
                 StatusDot.Fill = new SolidColorBrush(Color.FromRgb(34, 197, 94));
                 WindowState = WindowState.Minimized;
             }
@@ -230,13 +353,8 @@ namespace ROBRUNRedux
                 _overlay.Close();
                 _overlay = null;
                 LblStatus.Text = "Overlay: Ready";
+                BtnStart.Content = "▶ Start Overlay";
             }
-        }
-
-        private void UpdateFpsLabel()
-        {
-            if (_overlay != null)
-                LblFps.Text = $"FPS: {_overlay.CurrentOverlayFps}";
         }
 
         private void BtnMinimize_Click(object sender, RoutedEventArgs e)
@@ -247,11 +365,8 @@ namespace ROBRUNRedux
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
             _fpsTimer.Stop();
-            if (_overlay != null)
-            {
-                _overlay.Close();
-                _overlay = null;
-            }
+            _overlay?.Close();
+            _catalog?.Dispose();
             GammaRamp.Restore();
             Close();
         }
