@@ -15,8 +15,25 @@
     <PackageReference Include="NAudio" Version="2.2.1" />
   </ItemGroup>
 
+  <!-- Вшивается внутрь .exe (pack://application:,,,/) -->
   <ItemGroup>
     <Resource Include="app.ico" />
     <Resource Include="logo.png" />
+    <Resource Include="file_00000000802482468db58ebf3a78cf59.png" Condition="Exists('file_00000000802482468db58ebf3a78cf59.png')" />
+    <Resource Include="cbb8fe124aaeb78.mp3" Condition="Exists('cbb8fe124aaeb78.mp3')" />
+    <Resource Include="file_000000004334821082ee503f3f0b2e80.png" Condition="Exists('file_000000004334821082ee503f3f0b2e80.png')" />
+  </ItemGroup>
+
+  <!-- Копируется рядом с .exe (для быстрой замены и FindFile) -->
+  <ItemGroup>
+    <Content Include="file_00000000802482468db58ebf3a78cf59.png" Condition="Exists('file_00000000802482468db58ebf3a78cf59.png')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="cbb8fe124aaeb78.mp3" Condition="Exists('cbb8fe124aaeb78.mp3')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="file_000000004334821082ee503f3f0b2e80.png" Condition="Exists('file_000000004334821082ee503f3f0b2e80.png')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>
